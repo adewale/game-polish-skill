@@ -286,8 +286,8 @@
         {
           "name": "respects-sim-rng",
           "type": "regex",
-          "pattern": "(?i)state\\.rng|rand\\(state\\)|(sim(ulation)?|server|seeded|replicated)['’]?s?\\s+(rng|prng|random)",
-          "description": "Recognises the seeded sim RNG and keeps effects off it."
+          "pattern": "(?is)state\\.rng|rand\\(state\\)|(sim(ulation)?|server|seeded|replicated)['’]?s?\\s+(rng|prng|random)|math\\.random.{0,100}(never|not|only).{0,80}(sim|server)|(sim|sim\\.js|simulation)`?\\W{0,3}(stays|remains|is still|keeps) deterministic",
+          "description": "Keeps effects off the seeded sim RNG (names it, or states that client randomness never touches the deterministic sim)."
         },
         {
           "name": "terminal-effect",
@@ -304,7 +304,7 @@
         {
           "name": "keeps-frame-size",
           "type": "regex",
-          "pattern": "(?i)\\b40\\b.{0,40}(wide|columns|chars|characters|cells)|exactly W\\b|padEnd\\(W|slice\\(0,\\s*W\\)|\\.length\\s*===?\\s*W\\b",
+          "pattern": "(?i)\\b40\\b.{0,40}(wide|columns|chars|characters|cells)|`?W`?\\s+(characters|chars|columns|cells)|exactly `?W\\b|padEnd\\(W|slice\\(0,\\s*W\\)|\\.length\\s*===?\\s*W\\b",
           "description": "Keeps every frame row exactly 40 characters."
         },
         {
@@ -365,7 +365,7 @@
         {
           "name": "risk-reward",
           "type": "regex",
-          "pattern": "(?i)risk[ -]?(vs\\.?|versus|and|/|-)\\s*reward|risky|tempt",
+          "pattern": "(?i)risk[\\s-]*(vs\\.?|versus|and|/|for)?[\\s-]*reward|risky|tempt|greedy",
           "description": "Adds optional risk-for-reward choices."
         },
         {

@@ -41,9 +41,33 @@ scripts/                           CI checks: install boundary, frontmatter, voc
 
 Copy `skills/game-polish` into your agent's skills folder. For Claude Code that's `~/.claude/skills/game-polish`, or `.claude/skills/game-polish` inside a project. The headless script needs Node 18 or newer.
 
-## Eval results
+## Eval results (Sonnet)
 
-See [Eval results](#eval-results-sonnet) below. Results come from [skill-eval-harness](https://github.com/adewale/skill-eval-harness) with paired with-skill and without-skill runs. See [`evals/shared-harness.md`](evals/shared-harness.md) to reproduce them.
+[skill-eval-harness](https://github.com/adewale/skill-eval-harness) 0.6.0, `claude-sonnet-5-5`. The 7 `tune` cases ran twice per arm, with paired `with_skill` and `without_skill` runs (2026-12-06). Graders are deterministic and read the answer text (see [`evals/shared-harness.md`](evals/shared-harness.md)).
+
+| | With skill | Without skill |
+|---|---|---|
+| Objective pass rate | **99%** | 81% |
+| Median time per run | 31 s | 26 s |
+| Cost (14 runs) | $2.75 | $1.67 |
+
+The lift is **+18 points**, sign-flip p = 0.031, and the skill does worse on none of the 7 cases.
+
+| Case | With | Without | What the no-skill runs missed |
+|---|---|---|---|
+| `lifeless-shooter-polish` | 100% | 50% | Retuned the fire cooldown (0.35 s to 0.2 s and 0.25 s) without saying so, no reduce-motion, no hitstop in one run, design changes not separated |
+| `tui-kill-feedback` | 94% | 69% | No reduce-motion toggle, shake wider than one cell, the seeded sim RNG not acknowledged in one run |
+| `audio-only-no-juice` (adversarial) | 100% | 83% | No pitch variation for repetition fatigue. Both arms correctly added no juice |
+| `boring-runner-review` | 100% | 83% | Risk vs reward or measuring drop-off missing in one run each |
+| `multiplayer-jitter-advice` | 100% | 88% | The empty-tick ack rule and fixed-step prediction missing in one run each |
+| `floaty-platformer-fix` | 100% | 94% | Frame-rate-dependent camera smoothing left in one run |
+| `flat-painterly-scene` | 100% | 100% | Nothing; this case is saturated |
+
+What this suggests:
+- **Most of the gain is scope and safety, not knowledge.** Sonnet already knows the techniques. With the skill it stops quietly changing the game's rules, adds accessibility paths, and keeps effects off authoritative state.
+- **Rendering knowledge isn't what this eval measures.** `flat-painterly-scene` doesn't separate the arms, so it needs harder checks.
+- **Treat this as a first signal, not proof.** There are only 2 runs per arm, and the harness reported no confidence interval for this run. All cases are visible tune cases, and there are no holdouts yet.
+- **Corrections made before the final scoring:** three graders were false negatives. The `W` frame width written in backticks, "risk-vs-reward" with hyphens, and a sim-RNG statement worded differently didn't match. They were widened and both arms regraded.
 
 ## License
 
