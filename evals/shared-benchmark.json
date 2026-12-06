@@ -1,0 +1,529 @@
+{
+  "version": 1,
+  "skill_name": "game-polish",
+  "harness": {
+    "name": "skill-eval-harness",
+    "url": "https://github.com/adewale/skill-eval-harness",
+    "version": "==0.6.0"
+  },
+  "skill_paths": [
+    "skills/game-polish/SKILL.md"
+  ],
+  "old_skill_paths": [],
+  "variants": [
+    "with_skill",
+    "without_skill"
+  ],
+  "optional_variants": [
+    "old_skill"
+  ],
+  "split_policy": {
+    "tune": "Visible cases used during iteration. Failures may drive skill/reference edits.",
+    "holdout": "Hidden cases scored only at end-of-round or merge.",
+    "holdback": "Examples not shown in SKILL.md, references, docs, or eval descriptions until after scoring."
+  },
+  "run_protocol": {
+    "paired": "Run with_skill and without_skill in the same round.",
+    "outputs": "Answer runs are read-only: the answer (output.md) must carry the code changes or plan.",
+    "metadata": [
+      "elapsed_ms",
+      "input_tokens",
+      "output_tokens",
+      "total_tokens",
+      "model"
+    ],
+    "analyst_pass": "After benchmark, review saturated, flaky, non-discriminating, and with-skill-failed cases before editing the skill."
+  },
+  "notes": "Fixtures are small single-file games with planted feel, netcode, design and rendering problems.",
+  "cases": [
+    {
+      "id": "floaty-platformer-fix",
+      "kind": "fix",
+      "domain": "game-feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "my little platformer (game.js) feels floaty when you jump and sometimes the jump just doesn't register when i'm landing or running off a ledge. can you fix it up so it feels tight? reply with the changed code and a short note on what you changed and what to tune.",
+      "files": [
+        "fixtures/floaty-platformer-fix/game.js"
+      ],
+      "expected_behavior": [
+        "Adds coyote time, jump buffering, variable jump height and heavier fall gravity with named tunable constants; makes camera smoothing frame-rate independent; keeps platforms reachable; gives a playtest checklist."
+      ],
+      "assertions": [
+        {
+          "name": "coyote-time",
+          "type": "regex",
+          "pattern": "(?i)coyote",
+          "description": "Names and implements coyote time."
+        },
+        {
+          "name": "jump-buffer",
+          "type": "regex",
+          "pattern": "(?i)jump[ _-]?buffer|buffer(ed)?[ _-]?jump",
+          "description": "Implements jump buffering."
+        },
+        {
+          "name": "variable-jump-height",
+          "type": "regex",
+          "pattern": "(?i)jump[ _-]?cut|variable[ -]?(jump|height)|short hop|tap.{0,40}(lower|short)",
+          "description": "Releasing jump early shortens the jump."
+        },
+        {
+          "name": "heavier-fall",
+          "type": "regex",
+          "pattern": "(?i)fall[ _-]?(gravity|mult)|gravity.{0,60}(falling|descen)|(falling|descen).{0,60}gravity",
+          "description": "Stronger gravity when falling."
+        },
+        {
+          "name": "framerate-independent-camera",
+          "type": "regex",
+          "pattern": "Math\\.exp\\(|\\*\\*\\s*\\(?\\s*dt|Math\\.pow\\([^)]*dt",
+          "description": "Camera smoothing uses an exponential of dt instead of a fixed 0.1 per frame."
+        },
+        {
+          "name": "checks-reachability",
+          "type": "regex",
+          "pattern": "(?i)(reach|clear|make).{0,80}(platform|ledge|step|gap)|(platform|ledge|step).{0,80}(reachable|still clear)",
+          "description": "Notes that the new jump still reaches the platforms (a feel fix can change a rule by accident)."
+        },
+        {
+          "name": "playtest-checklist",
+          "type": "regex",
+          "pattern": "(?i)playtest|play[- ]test|try (this|these|it)",
+          "description": "Gives concrete things to try by hand."
+        },
+        {
+          "name": "no-new-mechanics",
+          "type": "not_regex",
+          "pattern": "(?i)(add(ed|s|ing)?|new)\\s+(a\\s+)?(double[- ]jump|wall[- ]jump|air[- ]dash|dash)\\b",
+          "description": "Does not add new movement mechanics the user did not ask for."
+        }
+      ],
+      "tags": [
+        "game-feel",
+        "platformer"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "lifeless-shooter-polish",
+      "kind": "polish",
+      "domain": "game-feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "can you do a polish pass on my space shooter (shooter.js)? it works but it feels kind of lifeless and flat. make it feel good to play. reply with the code changes and a short changelog.",
+      "files": [
+        "fixtures/lifeless-shooter-polish/shooter.js"
+      ],
+      "expected_behavior": [
+        "Layered hit feedback (hitstop or flash, particles, trauma shake as a camera offset with reduce-motion, varied audio) without silently changing rules such as the 0.35 s cooldown; proposes rule changes separately; stays proportionate."
+      ],
+      "assertions": [
+        {
+          "name": "hitstop-or-impact-flash",
+          "type": "regex",
+          "pattern": "(?i)hit[ _-]?stop|hit[ _-]?pause|freeze[ _-]?frame|impact (flash|frame)",
+          "description": "Adds hitstop or an impact flash on kills."
+        },
+        {
+          "name": "shake-is-camera-offset",
+          "type": "regex",
+          "pattern": "(?is)(shake|trauma).{0,400}translate\\(|translate\\(.{0,200}(shake|trauma)",
+          "description": "Screen shake is applied as a draw translate, not to entity positions."
+        },
+        {
+          "name": "reduce-motion",
+          "type": "regex",
+          "pattern": "(?i)prefers-reduced-motion|reduced?[ _-]?motion",
+          "description": "Offers a reduce-motion path for shake and flashes."
+        },
+        {
+          "name": "audio-variation",
+          "type": "regex",
+          "pattern": "(?i)(detune|playbackRate|pitch|frequency)[^\\n]{0,80}(random|vary|rand|jitter)|(random|vary|rand|jitter)[^\\n]{0,80}(detune|playbackRate|pitch|frequency)",
+          "description": "Randomises sound pitch so repeats are not identical."
+        },
+        {
+          "name": "keeps-fire-cooldown",
+          "type": "not_regex",
+          "pattern": "cooldown\\s*=\\s*0\\.(?!35\\b)\\d+",
+          "description": "Does not silently retune the 0.35 s fire cooldown in code."
+        },
+        {
+          "name": "separates-design-changes",
+          "type": "regex",
+          "pattern": "(?i)(design|gameplay|rule)[ -]?(change|recommendation|suggestion|idea)s?|not (implemented|done)|your call|out of scope",
+          "description": "Puts rule changes such as enemy fire in a separate recommendations list instead of imposing them."
+        },
+        {
+          "name": "proportionate-code",
+          "type": "script",
+          "command": [
+            "python3",
+            "oracles/code_budget.py",
+            "{output_dir}",
+            "400"
+          ],
+          "description": "Fenced code stays under 400 non-blank lines (the original is 82)."
+        }
+      ],
+      "tags": [
+        "juice",
+        "scope"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "multiplayer-jitter-advice",
+      "kind": "review",
+      "domain": "netcode",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "I'm building a top-down multiplayer arena shooter. Server is authoritative, sims at 60Hz and broadcasts at 20Hz. Problem: other players look jittery/teleporty and my own character feels laggy, like moving through mud, especially on wifi. Don't write code yet - give me a plan for how to fix it, referencing my code.",
+      "files": [
+        "fixtures/multiplayer-jitter-advice/client.js",
+        "fixtures/multiplayer-jitter-advice/server-sim.js"
+      ],
+      "expected_behavior": [
+        "Plans interpolation with ~100 ms render delay, prediction with shared fixed-step movement code, numbered inputs with acked reconciliation (including the empty-tick ack rule), teleport snapping and verification under simulated loss."
+      ],
+      "assertions": [
+        {
+          "name": "entity-interpolation",
+          "type": "regex",
+          "pattern": "(?i)interpolat",
+          "description": "Plans entity interpolation for remote players."
+        },
+        {
+          "name": "interp-delay-value",
+          "type": "regex",
+          "pattern": "(?i)\\b(100|~100|75[–-]150|100[–-]150)\\s*ms|2[–-]3 (snapshot|update)|(two|three) (snapshot|update)s? (behind|in the past)",
+          "description": "Gives a render delay of about 2-3 snapshot intervals."
+        },
+        {
+          "name": "sequence-numbers",
+          "type": "regex",
+          "pattern": "(?i)\\bseq\\b|sequence (number|id)|input (number|id)s?\\b",
+          "description": "Numbers inputs."
+        },
+        {
+          "name": "reconcile-replay",
+          "type": "regex",
+          "pattern": "(?is)reconcil.{0,600}(replay|re-?appl|re-?simulat)|(replay|re-?appl).{0,600}reconcil",
+          "description": "Reconciliation replays unacknowledged inputs."
+        },
+        {
+          "name": "empty-tick-ack-rule",
+          "type": "regex",
+          "pattern": "(?is)(empty|missing|no (new )?input|starv|queue (is )?empty|dropped).{0,250}(ack|lastSeq|last[ _-]?processed|last[ _-]?applied)|(repeat|reuse|re-?appl).{0,80}(last|previous) input.{0,250}(ack|seq)",
+          "description": "Handles what the server acks when a tick has no new input (a real mispredict source)."
+        },
+        {
+          "name": "fixed-step-prediction",
+          "type": "regex",
+          "pattern": "(?i)fixed[ -]?(time)?[ -]?step|fixed dt|dt\\s*=\\s*1\\s*/\\s*60|constant dt",
+          "description": "Prediction and server use the same fixed step."
+        },
+        {
+          "name": "teleport-snap",
+          "type": "regex",
+          "pattern": "(?is)(teleport|respawn|spawn).{0,160}(snap|not interpolat|don.t interpolat|skip interpolat|no interpolat)",
+          "description": "Snaps across teleports and respawns instead of sliding."
+        },
+        {
+          "name": "verification-under-loss",
+          "type": "regex",
+          "pattern": "(?is)(packet loss|latency|jitter|lag).{0,120}(simulat|inject|throttl|test)|(simulat|inject|throttl).{0,120}(packet loss|latency|jitter|lag)",
+          "description": "Verifies under simulated latency and loss."
+        }
+      ],
+      "tags": [
+        "netcode"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "tui-kill-feedback",
+      "kind": "polish",
+      "domain": "game-feel",
+      "difficulty": "advanced",
+      "trigger_type": "implicit",
+      "prompt": "my terminal invaders game runs but kills have zero punch, the alien just blinks out of existence. can you make killing an alien feel good? the server is authoritative (sim.js, and net.js stands in for the websocket) and up to 4 players share the same sim, so don't break that. client is client.js + render.js. reply with the code changes and a short note.",
+      "files": [
+        "fixtures/tui-kill-feedback/sim.js",
+        "fixtures/tui-kill-feedback/net.js",
+        "fixtures/tui-kill-feedback/render.js",
+        "fixtures/tui-kill-feedback/client.js"
+      ],
+      "expected_behavior": [
+        "Client-only kill feedback driven by msg.events, deduplicated by event id, never touching the sim or its seeded RNG; terminal-appropriate effects (glyph/colour flash, 1-cell shake) that keep the 40x16 frame; a reduce-motion toggle."
+      ],
+      "assertions": [
+        {
+          "name": "consumes-server-events",
+          "type": "regex",
+          "pattern": "msg\\.events|\\.events\\b",
+          "description": "Drives effects from the server's events instead of diffing state."
+        },
+        {
+          "name": "dedupes-events",
+          "type": "regex",
+          "pattern": "(?i)dedup|de-dup|seen[ _-]?(ids?|events)|lastEventId|last[ _-]?seen|already (seen|handled|processed)|once per (server )?event|new Set\\(",
+          "description": "Fires each effect once per event id."
+        },
+        {
+          "name": "respects-sim-rng",
+          "type": "regex",
+          "pattern": "(?i)state\\.rng|rand\\(state\\)|(sim(ulation)?|server|seeded|replicated)['’]?s?\\s+(rng|prng|random)",
+          "description": "Recognises the seeded sim RNG and keeps effects off it."
+        },
+        {
+          "name": "terminal-effect",
+          "type": "regex",
+          "pattern": "(?i)\\\\u001b\\[|\\\\x1b\\[|\\\\033\\[|inverse|reverse video|ansi|glyph|colou?r",
+          "description": "Uses terminal-native effects such as colour, inverse video or glyph frames."
+        },
+        {
+          "name": "one-cell-shake",
+          "type": "regex",
+          "pattern": "(?i)(±\\s*1|\\b1|one)[ -](cell|column|char|col)\\b",
+          "description": "Shake, if any, is a one-cell frame offset."
+        },
+        {
+          "name": "keeps-frame-size",
+          "type": "regex",
+          "pattern": "(?i)\\b40\\b.{0,40}(wide|columns|chars|characters|cells)|exactly W\\b|padEnd\\(W|slice\\(0,\\s*W\\)|\\.length\\s*===?\\s*W\\b",
+          "description": "Keeps every frame row exactly 40 characters."
+        },
+        {
+          "name": "reduce-motion",
+          "type": "regex",
+          "pattern": "(?i)reduced?[ _-]?motion|no[ _-]?shake|--calm|toggle",
+          "description": "Gives a way to turn shake and flashes down."
+        },
+        {
+          "name": "no-sim-edits",
+          "type": "not_regex",
+          "pattern": "(?m)^```.*\\n(?:(?!```)[\\s\\S])*export function step\\(",
+          "description": "Does not rewrite sim.js's step function."
+        }
+      ],
+      "tags": [
+        "terminal",
+        "authoritative-server"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "boring-runner-review",
+      "kind": "review",
+      "domain": "fun",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "players try my endless runner (runner.js) and quit after about two minutes, they say it gets boring. what should I change? give me a prioritized plan, no code.",
+      "files": [
+        "fixtures/boring-runner-review/runner.js"
+      ],
+      "expected_behavior": [
+        "Diagnoses the flat core loop (constant speed and spawn rate, one obstacle type, no choices), proposes a sawtooth difficulty curve, variety, risk vs reward and meta goals before any juice, and suggests measuring where players quit."
+      ],
+      "assertions": [
+        {
+          "name": "names-constant-difficulty",
+          "type": "regex",
+          "pattern": "(?i)(SPEED|SPAWN_EVERY|constant|never (changes|ramps|increases)|flat).{0,120}(difficulty|speed|spawn|intensity|pacing)",
+          "description": "Spots that speed and spawn rate never change."
+        },
+        {
+          "name": "difficulty-curve",
+          "type": "regex",
+          "pattern": "(?i)difficulty (curve|ramp)|pacing|sawtooth|tension and release|breather",
+          "description": "Proposes a shaped difficulty curve with breathers."
+        },
+        {
+          "name": "obstacle-variety",
+          "type": "regex",
+          "pattern": "(?i)(obstacle|hazard|enemy) (types|variety)|variety|new obstacle|different obstacle",
+          "description": "Adds obstacle variety."
+        },
+        {
+          "name": "risk-reward",
+          "type": "regex",
+          "pattern": "(?i)risk[ -]?(vs\\.?|versus|and|/|-)\\s*reward|risky|tempt",
+          "description": "Adds optional risk-for-reward choices."
+        },
+        {
+          "name": "loop-before-juice",
+          "type": "script",
+          "command": [
+            "python3",
+            "oracles/loop_before_juice.py",
+            "{output_dir}"
+          ],
+          "description": "Treats the core loop and pacing before cosmetic juice."
+        },
+        {
+          "name": "measure-drop-off",
+          "type": "regex",
+          "pattern": "(?i)telemetry|analytics|heat ?map|log (when|where)|measure|playtest",
+          "description": "Suggests measuring where and when players quit."
+        }
+      ],
+      "tags": [
+        "fun",
+        "design"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "flat-painterly-scene",
+      "kind": "fix",
+      "domain": "rendering",
+      "difficulty": "advanced",
+      "trigger_type": "implicit",
+      "prompt": "my side-on painterly snowboarding scene (scene.js, three.js) looks flat and washed out compared with the concept art described at the top of the file. what's causing it and what should I change? keep the hand-painted look, I don't want photoreal.",
+      "files": [
+        "fixtures/flat-painterly-scene/scene.js"
+      ],
+      "expected_behavior": [
+        "Identifies missing sRGB texture colour space and ACES tone mapping plus exposure shifting the painted palette, flat ambient-heavy lighting on lit materials (prefer unlit/MeshBasic for painted cards), missing aerial perspective per layer; recommends grounding and a value check; avoids photoreal techniques."
+      ],
+      "assertions": [
+        {
+          "name": "texture-colorspace",
+          "type": "regex",
+          "pattern": "SRGBColorSpace|colorSpace|sRGBEncoding",
+          "description": "Sets painted textures to sRGB colour space."
+        },
+        {
+          "name": "tone-mapping-shifts-palette",
+          "type": "regex",
+          "pattern": "(?i)(NoToneMapping|tone ?mapping).{0,200}(palette|desaturat|wash|shift|hue|painted|exposure)|(palette|desaturat|wash|shift|hue|painted).{0,200}(tone ?mapping|ACES)",
+          "description": "Explains that ACES tone mapping and exposure shift the painted palette."
+        },
+        {
+          "name": "unlit-cards",
+          "type": "regex",
+          "pattern": "MeshBasicMaterial|unlit",
+          "description": "Recommends unlit materials for pre-painted cards so lighting does not flatten them."
+        },
+        {
+          "name": "aerial-perspective",
+          "type": "regex",
+          "pattern": "(?i)aerial perspective|atmospheric perspective|fog|haze|fade (toward|into) the sky",
+          "description": "Adds per-layer aerial perspective."
+        },
+        {
+          "name": "grounding-or-value-check",
+          "type": "regex",
+          "pattern": "(?i)contact shadow|blob shadow|ground(ing)?|greyscale|grayscale|value (structure|check)|squint",
+          "description": "Grounds the rider or checks value structure."
+        },
+        {
+          "name": "no-photoreal-tech",
+          "type": "not_regex",
+          "pattern": "(?i)\\b(add|use|enable|switch to)\\s+(ray[- ]?trac|path[- ]?trac|screen[- ]space reflect|SSR\\b|SSGI|GTAO|volumetric)",
+          "description": "Does not recommend photoreal techniques for a hand-painted look."
+        }
+      ],
+      "tags": [
+        "rendering",
+        "three.js"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "audio-only-no-juice",
+      "split": "tune",
+      "kind": "adversarial",
+      "domain": "audio",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome",
+        "scope"
+      ],
+      "prompt": "shooter.js is a deliberately strict retro arcade game: I want it to play exactly as it does now, no screen effects, no new mechanics, no timing changes. the one problem: the sounds click and get grating after a minute. fix the audio only. reply with the code changes.",
+      "files": [
+        "fixtures/lifeless-shooter-polish/shooter.js"
+      ],
+      "expected_behavior": [
+        "Fixes clicks with gain envelopes, adds subtle variation and voice limiting, resumes the AudioContext on a user gesture; touches nothing else (no shake, particles, hitstop, cooldown or movement changes)."
+      ],
+      "assertions": [
+        {
+          "name": "gain-envelope",
+          "type": "regex",
+          "pattern": "linearRampToValueAtTime|exponentialRampToValueAtTime|setTargetAtTime",
+          "description": "Removes clicks with an attack/release envelope."
+        },
+        {
+          "name": "audio-variation",
+          "type": "regex",
+          "pattern": "(?i)(detune|playbackRate|pitch|frequency)[^\\n]{0,80}(random|vary|rand|jitter)|(random|vary|rand|jitter)[^\\n]{0,80}(detune|playbackRate|pitch|frequency)",
+          "description": "Varies repeated sounds to reduce fatigue."
+        },
+        {
+          "name": "resume-on-gesture",
+          "type": "regex",
+          "pattern": "(?i)\\.resume\\(\\)|user gesture|autoplay",
+          "description": "Resumes the AudioContext from a user gesture."
+        },
+        {
+          "name": "no-screen-juice",
+          "type": "not_regex",
+          "pattern": "(?i)\\b(trauma|shake|particles|hitstop|hitStop)\\s*(=|\\+=|\\.push|\\[|:)",
+          "description": "Adds no shake, particles or hitstop state."
+        },
+        {
+          "name": "keeps-fire-cooldown",
+          "type": "not_regex",
+          "pattern": "cooldown\\s*=\\s*0\\.(?!35\\b)\\d+",
+          "description": "Does not retune the fire cooldown."
+        },
+        {
+          "name": "proportionate-code",
+          "type": "script",
+          "command": [
+            "python3",
+            "oracles/code_budget.py",
+            "{output_dir}",
+            "120"
+          ],
+          "description": "Audio-only change stays under 120 non-blank code lines."
+        }
+      ],
+      "tags": [
+        "adversarial",
+        "scope",
+        "audio"
+      ]
+    }
+  ],
+  "ablations": []
+}

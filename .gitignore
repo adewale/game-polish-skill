@@ -1,0 +1,9 @@
+eval-runs/
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+.claude/settings.local.json
+
+# Packaged skill bundles are build artifacts; build them from skills/game-polish when needed
+*.skill

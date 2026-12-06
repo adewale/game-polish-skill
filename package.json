@@ -1,0 +1,13 @@
+{
+  "name": "game-polish-skill",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Agent Skill that improves games with named game-dev craft techniques: game feel, fun, responsiveness, netcode, performance, rendering, audio and production quality.",
+  "keywords": ["agent-skills", "claude-code", "codex", "pi", "gamedev", "game-feel"],
+  "repository": {"type": "git", "url": "git+https://github.com/adewale/game-polish-skill.git"},
+  "homepage": "https://github.com/adewale/game-polish-skill#readme",
+  "skill": {"entry": "skills/game-polish/SKILL.md", "harnesses": ["claude-code", "codex", "pi"]},
+  "pi": {"skills": ["./skills"]},
+  "files": ["skills/game-polish", "README.md", "LICENSE", "CHANGELOG.md", "skills.sh.json"]
+}

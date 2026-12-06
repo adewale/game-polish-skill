@@ -1,0 +1,11 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Game polish",
+      "description": "Diagnose and improve games with named craft techniques: game feel, fun, responsiveness, netcode, performance, rendering and audio.",
+      "skills": ["game-polish"]
+    }
+  ]
+}
