@@ -23,6 +23,7 @@ Lessons from using the skill on two real games (a server-authoritative terminal 
   - `soundLog`, `calls`, `cpuMs`, `watch`, `machineLoad()`.
 - `tests/headless-game.test.mjs` (8 tests) and a CI step for it.
 - Two eval cases: `review-claims-verify` (two of three review claims are false) and `buffer-side-effect` (report the effective-rate rise and an off switch).
+- Second paired Sonnet run, 9 cases: 96% with the skill and 80% without (+17 points, p = 0.016). `buffer-side-effect` separates the arms (88% vs 50%); `review-claims-verify` does not (100% vs 100%), so the claim-checking guidance is a candidate to cut. Results are in the README.
 
 ### Fixed
 
