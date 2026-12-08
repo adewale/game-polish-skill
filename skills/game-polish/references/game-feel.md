@@ -50,6 +50,8 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 - **Build:** Keep a small queue or "last input + timestamp" for each action. Drain it when the action becomes legal. Keep the window shorter than the action's own duration, so inputs don't fire long after the player meant them.
 - **Start:** 100–200 ms. For a shoot cooldown, buffer exactly one shot.
 - **Note for authoritative multiplayer:** The buffer can live on the client (send the input at the legal moment) or on the server (accept early inputs with a timestamp). Choose one place, not both.
+- **Side effect to measure:** A buffer leaves the maximum rate alone but raises the *effective* rate for anyone pressing just faster than the cooldown. In one shooter, a 4-tick shot buffer took a steady 6–7 Hz presser from 51% to 78% of presses firing, about 55% more shots, while relaxed pressing was unchanged. That is the point of the fix, and it is also a balance change. Measure the effective rate with jittered input (`verification.md` §2, `--mash`) and report it.
+- **Make it switchable:** Name the window as a constant where `0` turns buffering off, so the designer can dial it down instead of reverting.
 - **Find:** `cooldown|canShoot|lastShot|queue`
 
 ### Corner correction

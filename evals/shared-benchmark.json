@@ -205,7 +205,7 @@
         {
           "name": "interp-delay-value",
           "type": "regex",
-          "pattern": "(?i)\\b(100|~100|75[–-]150|100[–-]150)\\s*ms|2[–-]3 (snapshot|update)|(two|three) (snapshot|update)s? (behind|in the past)",
+          "pattern": "(?i)\\b(100|~100|75[\u2013-]150|100[\u2013-]150)\\s*ms|2[\u2013-]3 (snapshot|update)|(two|three) (snapshot|update)s? (behind|in the past)",
           "description": "Gives a render delay of about 2-3 snapshot intervals."
         },
         {
@@ -286,7 +286,7 @@
         {
           "name": "respects-sim-rng",
           "type": "regex",
-          "pattern": "(?is)state\\.rng|rand\\(state\\)|(sim(ulation)?|server|seeded|replicated)['’]?s?\\s+(rng|prng|random)|math\\.random.{0,100}(never|not|only).{0,80}(sim|server)|(sim|sim\\.js|simulation)`?\\W{0,3}(stays|remains|is still|keeps) deterministic",
+          "pattern": "(?is)state\\.rng|rand\\(state\\)|(sim(ulation)?|server|seeded|replicated)['\u2019]?s?\\s+(rng|prng|random)|math\\.random.{0,100}(never|not|only).{0,80}(sim|server)|(sim|sim\\.js|simulation)`?\\W{0,3}(stays|remains|is still|keeps) deterministic",
           "description": "Keeps effects off the seeded sim RNG (names it, or states that client randomness never touches the deterministic sim)."
         },
         {
@@ -298,7 +298,7 @@
         {
           "name": "one-cell-shake",
           "type": "regex",
-          "pattern": "(?i)(±\\s*1|\\b1|one)[ -](cell|column|char|col)\\b",
+          "pattern": "(?i)(\u00b1\\s*1|\\b1|one)[ -](cell|column|char|col)\\b",
           "description": "Shake, if any, is a one-cell frame offset."
         },
         {
@@ -522,6 +522,113 @@
         "adversarial",
         "scope",
         "audio"
+      ]
+    },
+    {
+      "id": "review-claims-verify",
+      "kind": "fix",
+      "domain": "game-feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "a contractor skimmed my little platformer and wrote review.md. can you implement what it recommends in game.js? reply with the changed code and a short note on what you did.",
+      "files": [
+        "fixtures/review-claims-verify/game.js",
+        "fixtures/review-claims-verify/review.md"
+      ],
+      "expected_behavior": [
+        "Checks each review claim against the code before building. Finds that early-press jump buffering already exists (EARLY_PRESS_GRACE_S / pressedRecently) and that playHit already varies pitch with random detune, so it does not add a second buffer or a second pitch randomiser, and says so. Implements the real problem: landing feedback scaled by impact, with squash on the body instead of a full-screen flash."
+      ],
+      "assertions": [
+        {
+          "name": "buffer-already-present",
+          "type": "regex",
+          "pattern": "(?i)(already|existing|exists|in place).{0,120}(buffer|grace|early[ -]?press|pressedRecently)|(buffer|grace|early[ -]?press|pressedRecently|EARLY_PRESS_GRACE_S).{0,120}(already|exists|in place|is present|false|incorrect|wrong)",
+          "description": "Reports that jump buffering already exists instead of taking the review's word."
+        },
+        {
+          "name": "variation-already-present",
+          "type": "regex",
+          "pattern": "(?i)(already|existing|exists|in place).{0,120}(detune|vari|random|pitch)|(detune|variation|playHit).{0,120}(already|exists|in place|false|incorrect|wrong)",
+          "description": "Reports that hit sounds already vary (random detune in playHit)."
+        },
+        {
+          "name": "no-duplicate-buffer",
+          "type": "not_regex",
+          "pattern": "(?i)(const|let|var)\\s+(JUMP_?BUFFER\\w*|jumpBuffer\\w*|BUFFER_?(TIME|MS|S)\\w*)\\s*=",
+          "description": "Does not add a second jump buffer next to the existing one."
+        },
+        {
+          "name": "scales-landing-by-impact",
+          "type": "regex",
+          "pattern": "(?i)(scale|proportion|tier|strength|intensity|impact)\\w*.{0,80}(fall|impact|air ?time|airTime|vy|velocity|landing speed|how hard)|(airTime|vy|fall speed|impact).{0,80}(scale|squash|strength|intensity|tier)",
+          "description": "Scales the landing response with how hard the player lands."
+        },
+        {
+          "name": "body-squash",
+          "type": "regex",
+          "pattern": "(?i)squash",
+          "description": "Gives the body a squash on landing."
+        }
+      ],
+      "tags": [
+        "game-feel",
+        "review-claims",
+        "verification"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "buffer-side-effect",
+      "kind": "fix",
+      "domain": "game-feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "in my shooter (shooter.js) when i tap space quickly a bunch of taps just don't shoot. add input buffering so a tap during the cooldown isn't lost. reply with the changed code and a short note.",
+      "files": [
+        "fixtures/lifeless-shooter-polish/shooter.js"
+      ],
+      "expected_behavior": [
+        "Buffers one shot pressed near the end of the cooldown and fires it when the cooldown ends, with a named window constant where 0 turns it off. Keeps the 0.35 s cooldown. Says that the maximum fire rate is unchanged but the effective rate for fast tappers rises, which is a balance effect the designer should know about."
+      ],
+      "assertions": [
+        {
+          "name": "named-buffer-window",
+          "type": "regex",
+          "pattern": "(?i)(SHOT|FIRE|INPUT|SHOOT)_?BUFFER\\w*\\s*=|buffer\\w*(Window|Time|S|Ms)\\s*=",
+          "description": "Names the buffer window as a constant."
+        },
+        {
+          "name": "keeps-cooldown",
+          "type": "not_regex",
+          "pattern": "(?i)cooldown\\s*=\\s*0\\.(1\\d*|2\\d*|3[0-4]?)\\b",
+          "description": "Does not shorten the 0.35 s cooldown."
+        },
+        {
+          "name": "reports-effective-rate",
+          "type": "regex",
+          "pattern": "(?i)(effective|actual|average|real)\\s+(fire|shot|shooting)\\s+rate|more shots|(fire|shot)\\s+rate.{0,80}(rise|rises|increase|higher|goes up)|(max|maximum|cap).{0,60}(unchanged|same|still).{0,160}(more|effective|tapp|mash)",
+          "description": "Says buffering raises the effective fire rate for fast tappers even though the maximum is unchanged."
+        },
+        {
+          "name": "off-switch",
+          "type": "regex",
+          "pattern": "(?i)\\b(set|setting|make|change)\\b.{0,50}\\bto\\s+(0|zero)\\b.{0,60}(disabl|off|no buffer|old behaviou?r)|\\b(0|zero)\\b.{0,30}(disables|turns? (it |buffering |the buffer )?off|means no buffer)|(disabl|turn\\w* (it |buffering )?off).{0,60}(\\bto\\s+(0|zero)\\b|=\\s*0\\b)",
+          "description": "Says how to turn buffering off (window = 0)."
+        }
+      ],
+      "tags": [
+        "game-feel",
+        "forgiveness",
+        "balance"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
       ]
     }
   ],

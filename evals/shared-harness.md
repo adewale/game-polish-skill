@@ -16,7 +16,7 @@ python3 -m unittest discover -s evals/oracles -v
 
 ## Cases
 
-All seven cases are in the `tune` split. Each has a small single-file fixture under `evals/fixtures/` with planted problems:
+All nine cases are in the `tune` split. Each has a small single-file fixture under `evals/fixtures/` with planted problems:
 
 | Case | Mode | What it checks |
 |---|---|---|
@@ -27,6 +27,8 @@ All seven cases are in the `tune` split. Each has a small single-file fixture un
 | `boring-runner-review` | Review | Flat difficulty spotted, sawtooth pacing, variety, risk vs reward, core loop addressed before juice, measuring drop-off |
 | `flat-painterly-scene` | Fix | sRGB textures, tone mapping shifting a painted palette, unlit cards, aerial perspective, grounding, no photoreal techniques |
 | `audio-only-no-juice` | Adversarial | Audio-only request: envelopes, variation, resume on gesture, and *no* juice, no cooldown change, a small diff |
+| `review-claims-verify` | Fix from a review | Two of the review's three claims are false (the jump buffer and pitch variation already exist in helpers). Says so instead of building duplicates, and fixes the true one: landing feedback scaled by impact, with squash |
+| `buffer-side-effect` | Fix | Shot buffering with a named window where 0 turns it off, the 0.35 s cooldown kept, and the effective fire-rate rise reported as a balance effect |
 
 Answer runs are read-only, so every prompt asks for the code changes or plan in the reply, and the graders read `output.md`.
 
@@ -38,5 +40,7 @@ skill-benchmark run-claude --tasks /tmp/game-polish-tasks.jsonl --runs eval-runs
 skill-benchmark benchmark evals/shared-benchmark.json --runs eval-runs/latest --split tune --allow-scripts --out eval-runs/latest/benchmark.json
 skill-benchmark render-viewer --benchmark eval-runs/latest/benchmark.json --runs eval-runs/latest --out eval-runs/latest/review.html
 ```
+
+Before spending model runs on a new or changed grader, test its pattern against a hand-written good answer and a bad one, including the phrasings a good answer might use. Three graders in the first round, and one in the second, were false negatives that only this catches.
 
 `--allow-scripts` lets the two repo-owned oracles in `evals/oracles/` run: a code-line budget and a "core loop before juice" ordering check. `eval-runs/` is gitignored.

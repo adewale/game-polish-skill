@@ -11,7 +11,13 @@ Feel cannot be fully verified by a script, but most of what makes a feel change 
 6. Terminal games
 7. Netcode
 8. Performance
-9. What to tell the user
+9. Re-checking a claim before you build on it
+10. Event census: is the feedback in proportion?
+11. Measuring on a busy machine, and tools that cannot see the change
+12. When a test breaks after you add an API call
+13. Real input and human limits
+14. Playtests: the gate a checklist cannot pass
+15. What to tell the user
 
 ---
 
@@ -24,7 +30,7 @@ Go from cheap to expensive, and stop when the remaining risk is only "how it fee
 3. **The existing tests pass.** Run the narrow suite for the package you touched first, then the full one.
 4. **The number you meant to change did change**, and the numbers you did not mean to change did not (§2–§4).
 5. **It looks right.** A screenshot or a captured terminal frame at the moment of the effect (§5, §6).
-6. **A human plays it.** Write the playtest checklist (§9).
+6. **A human plays it.** Write the playtest checklist (§14, §15).
 
 Keep the effort proportionate. One small script that prints before and after values is enough for a jump fix. Don't build a harness.
 
@@ -50,6 +56,13 @@ console.log({ apex, airTime: t });
 ```
 
 `node scripts/headless-game.mjs game.js 3` on its own is a smoke test: it runs three seconds of frames and reports canvas calls and sounds started. Copy the original file aside before you edit, so you can run the same script on both versions.
+
+Two more commands cover the questions this section's table doesn't:
+
+- `node scripts/headless-game.mjs census game.js --seconds 60 --watch shake,spawnParticles --mash Space@6` counts calls to the named top-level functions per minute, with the spread of each call's first numeric argument, plus sounds per minute and the share of sounds that exactly repeat the previous one (§10).
+- `node scripts/headless-game.mjs compare before.js after.js --runs 5 --watch shake --mash Space@6` runs both versions over several seeds with the same presses for each seed, and prints median [min..max] per metric. It marks rows whose ranges overlap, and timing rows taken on a busy machine (§11).
+
+`--mash Space@6` presses about six times a second with ±20% jitter, the way a person mashes. `--input keys.json` replays an exact script of `[seconds, "keydown"|"keyup", code]`.
 
 **What to measure:**
 
@@ -126,7 +139,62 @@ Put the client and server logic in one process with a fake network between them,
 - **For three.js**, read `renderer.info.render.calls`, `.triangles` and `renderer.info.programs.length`. These are stable across machines, which frame times are not.
 - **For allocation**, the DevTools allocation timeline during steady play should be nearly flat. In Node, compare `process.memoryUsage().heapUsed` across many ticks as a rough check.
 
-## 9. What to tell the user
+## 9. Re-checking a claim before you build on it
+
+A review, a bug report, or your own earlier note is a hypothesis, not a fact. Reviews read code. Code has helpers that a quick read misses, and a small sample can show a pattern that isn't there.
+
+- **Reproduce the symptom first.** Run the scenario the claim describes and look at the cases that fail. In one real review, "3 of 20 jump presses misfire during a skim" turned out to be three presses that were not skims at all: one was near the apex (intended) and two were held through a long air.
+- **Write the failing test before the fix.** Phrase the claim as a property ("a press during an air shorter than 0.3 s produces a jump within the buffer window"). If it passes on the current code, keep it as a guard, change nothing, and say so. That is a result, not a failure.
+- **"Missing" needs an empty search, and the search has to cover helpers.** A review said a game's landing sounds had fixed pitch. The shared percussion helper already varied the filter cutoff by ±4% and the noise offset per hit, so adding ±3% pitch on top would have doubled the spread. Search the call path down to the audio or draw primitive before calling something absent.
+- **Mark every finding measured or read.** `[M]` for something you ran, `[R]` for something you inferred from code. Re-check `[R]` findings before you spend effort on them.
+
+## 10. Event census: is the feedback in proportion?
+
+Mature games usually have every effect already. Their problem is that the effects fire too often, or at the same size for big and small events. Count before you tune.
+
+- **Count each feedback channel per minute in an ordinary run**: shakes, flashes, squashes, blinks, sound starts, music ducks, haptic pulses. Use real input: a passive or scripted run, and a mashing run.
+- **Bucket by magnitude.** Plot or list the triggering event's size: air time, damage, speed. In one game, 92% of landings were sub-0.35 s skims over bumps, about 1.3 a second, and each one blinked, squashed to a fixed floor and ducked the music by 45%. Tiering the response cut music ducks from 84 to 7 a minute on rough ground without touching real jumps.
+- **Look for repetition.** If most consecutive sounds are identical (same pitch, rate and level), add variation. If they already differ, don't.
+- `headless-game.mjs census` does this for single-file games. For a larger game, wrap the effect entry points in a counter in a test or bench script; don't add counters to shipping code.
+
+## 11. Measuring on a busy machine, and tools that cannot see the change
+
+- **Wall-clock timings on a loaded machine are noise.** Check the load average against the core count first (`os.loadavg()`; `headless-game.mjs compare` warns when load is above 70% of cores). Parallel agents, test suites and builds on the same machine can stretch a 7-minute suite to 18 minutes and swamp a 5% improvement. Run performance work alone, after other work has finished.
+- **Interleave A and B** (before, after, before, after) over several runs or seeds, and report median [min..max]. If the ranges overlap, say "not distinguishable", not "faster".
+- **Prefer counts to times.** Allocations, GC events, draw calls, operation counts, per-phase work and call counts are stable when wall time isn't. In one perf change the whole tick time did not move under load, while allocation fell 8.6% run after run and the targeted phase's ranges did not overlap.
+- **Check that the tool can see the change.** An allocation sampler that only records objects that survive will never show a fix to short-lived per-tick garbage. A frame-time meter capped at the display rate can't show anything faster than vsync. If the tool is blind to the change, use another one, and say why.
+
+## 12. When a test breaks after you add an API call
+
+If a test fails right after you start calling a platform API the code didn't use before (`linearRampToValueAtTime`, `playbackRate`, `matchMedia`, `navigator.vibrate`), look at the test double first. A hand-written mock usually implements only the methods the old code called. Add the missing method to the double; don't weaken the assertion and don't revert the change. Then grep the repo for other copies of the same mock, because there usually is more than one.
+
+## 13. Real input and human limits
+
+A headless run presses keys perfectly and never misses a target. People do both. One AI-built game was nearly unplayable with a real mouse because nobody had tried its snap distance by hand; the same prompt run with a human playtest slowed the moving piece and added a drop shadow so players could judge placement.
+
+Check tolerances against human limits:
+
+| Tolerance | Rough human limit |
+|---|---|
+| Visual reaction time | 200–250 ms; under fatigue or for a new player, more |
+| A timing window the player must hit deliberately | 100 ms is tight, 150–250 ms is comfortable |
+| Two presses the player means as one | Under ~70 ms apart |
+| A comfortable mash rate | 5–8 presses a second; 10+ is a burst, not sustainable |
+| A click or tap target | At least 24 px; 44 px on touch |
+| Text and HUD readability | Readable at the size and distance the game is played, in motion |
+
+Use `--mash` with jitter rather than perfectly periodic input when you measure anything a person presses repeatedly. The jitter is what exposes buffer and cooldown edges.
+
+## 14. Playtests: the gate a checklist cannot pass
+
+Games that pass every automated check are often still not fun. Feel and fun are the parts of this work that are slowest to automate. Treat the human playtest as a gate, not a courtesy.
+
+- **Get something playable early.** A rough, playable change after the first step beats a polished one after a long unattended run. Ask the user to try it before stacking more changes on top.
+- **Ask questions the player can answer**: "Did any press feel ignored?", "Could you tell why that landing failed?", "Did anything feel unfair?", "Where did you stop wanting to play?"
+- **Watch, don't explain.** If you have to tell the player what a cue means, the cue doesn't work yet.
+- **AI review of recorded play can help, not replace.** A model watching a recording can catch an unreadable cue or a stuck state. It doesn't know whether the game is fun for this designer's audience.
+
+## 15. What to tell the user
 
 - A small table of measured values, before → after.
 - What you checked by running, and what you only inferred from reading.

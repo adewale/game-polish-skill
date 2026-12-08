@@ -33,6 +33,8 @@ jobs:
         run: python3 scripts/check_vocabulary.py
       - name: Fixtures parse
         run: for f in evals/fixtures/*/*.js; do node --check "$f"; done
+      - name: Headless game tool tests
+        run: node --test tests/*.test.mjs
       # Model-free, key-free eval checks with the harness pinned.
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
       - name: Validate shared benchmark manifest (skill-eval-harness 0.6.0)

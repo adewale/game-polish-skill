@@ -24,8 +24,8 @@ The idea behind a technique carries over to every medium. The implementation doe
 
 | Technique | Terminal version |
 |---|---|
-| Screen shake | Offset the whole playfield by ±1 cell, mostly horizontally, for 2–4 frames. Keep the HUD still |
-| Impact frame, hit flash | Inverse video or a bright colour on the entity for 2–3 frames. Flash the entity, not the whole screen |
+| Screen shake | Offset the whole playfield by ±1 cell, mostly horizontally, for 2–4 frames. Keep the HUD still. A one-cell offset can't fade in amplitude, so decay it by shortening the pattern (`[1, -1, 1, -1]`, then `[1, -1]` if it's too much) |
+| Impact frame, hit flash | Inverse video or a bright colour on the entity for 2–3 frames. Flash the entity, not the whole screen. For a hit on the player, colouring the playfield border is a quiet whole-screen signal that suits co-op |
 | Squash and stretch | Alternate sprite frames: a flattened glyph set on landing, a tall one on launch |
 | Particles, debris | A few glyphs (`· * ' .`) that drift and fade through 2–3 colour steps |
 | Hitstop | Hold the presentation of the entities involved while the tick continues. Pause the sim only in single player |
@@ -52,7 +52,8 @@ The idea behind a technique carries over to every medium. The implementation doe
 ### Audio and accessibility
 
 - Sound usually goes through an external player or a native binding. Spawning a process per sound adds tens of milliseconds, so keep a player alive or preload. Detect at startup, fail silently, and give every audio-only cue a visual twin.
-- There is no `prefers-reduced-motion` in a terminal. Offer a flag or environment variable that removes shake and flashes.
+- There is no `prefers-reduced-motion` in a terminal. Offer a flag and an environment variable (for example `--reduce-motion` and `GAME_REDUCE_MOTION=1`) that remove shake. Keep a short, low-contrast flash: reduce-motion removes motion, not the signal that something happened.
+- **Verify the layout with the framework's headless renderer.** OpenTUI (`createTestRenderer` from `@opentui/core/testing`, then `captureCharFrame()`), Ink (`ink-testing-library`) and Ratatui (`TestBackend`) all render to a string. Assert on the column of a border character to prove a one-cell shake moved the playfield and that reduce-motion kept it still.
 - Keep flashes under three per second.
 
 ## 2. Canvas2D and DOM
@@ -108,6 +109,7 @@ Decide for every change which side owns it. Getting this wrong produces either l
 | Shake, particles, hitstop, squash, flashes | Client presentation only | Never sent, never simulated. A cosmetic change that needs a server change is a warning sign |
 | Forgiveness that changes outcomes: coyote time, input buffers, hitbox leniency | Wherever the rule is simulated | If the server simulates jumps, the window lives in shared sim code. A client-only window will be reverted by the server |
 
+- **Make optimistic feedback honest.** Local feedback for an action the server can refuse (a shot during cooldown, a move while dead, an input during a countdown) is a small lie each time it plays for nothing. Mirror the server's acceptance rule in the client in wall-clock time (cooldown, buffer window, alive, game phase) and play the cue now, at the moment a buffered action will fire, or not at all. Keep sending every input; the mirror decides only the cue. Put the rule's numbers in shared code so the client and server can't drift, and test the mirror with a property ("predicted shots are at least one cooldown apart").
 - **Play each effect once.** Give game events an id or a tick, and trigger effects from events rather than by comparing successive states, which misses changes that happen and revert between syncs. If the client already played a predicted cue, such as its own shot sound, skip it when the server's event arrives.
 - **Hitstop cannot pause a shared simulation.** Freeze the presentation of the entities involved for the duration, then let them catch up over a few frames.
 - **Several frontends on one server**: put presentation maths (easing, shake, timers) in the shared client package, and let each frontend draw it its own way. A feel change that lands in only one frontend should be a decision, not an accident.

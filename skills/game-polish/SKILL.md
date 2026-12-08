@@ -9,6 +9,8 @@ Players describe **symptoms** ("floaty", "laggy", "unfair", "boring"). Developer
 
 The vocabulary comes from Ziwen Xu's game dev vocabulary list (https://x.com/ziwenxu_/status/2129076297951322265). The files in `references/` expand every term. They are lookup tables: read the section you need, not the whole file.
 
+**What matters most here is judgement, not vocabulary.** Capable models already know most of these techniques. In evals, the skill's gain came from scope and safety: not quietly changing the rules, keeping effects out of the simulation, adding reduce-motion paths, and checking before claiming. The parts that last are respecting design intent, measuring before and after, re-checking claims, and putting a playable change in front of a person. The lookup tables help most where your own knowledge is thin.
+
 ## 1. Size the job
 
 The easiest way to waste the user's time with this skill is to run a full audit when they asked for a fix. Pick the mode from the request before you read anything else.
@@ -22,6 +24,7 @@ The easiest way to waste the user's time with this skill is to run a full audit 
 - In Fix and Polish mode, skip the audit table and the review report. They cost time and the user asked for a better game, not a document.
 - When two modes fit, take the smaller one and offer the larger at the end.
 - When the user says not to change code, don't.
+- **When you are building from a review or a recommendation list** (yours, another agent's or a person's), treat each item as a hypothesis. Reproduce the symptom or write its failing test before you change code. If the test passes on the current code, keep it as a guard, skip the fix, and say so (`references/verification.md` §9).
 
 ## 2. Profile the game
 
@@ -72,7 +75,9 @@ For each technique that bears on the request, decide whether it is **Present**, 
 
 - "It exists" is not "it works". Read the constants and the timing.
 - Look for anti-patterns as well as gaps. The common ones are `lerp(a, b, 0.1)` or `x *= 0.9` once per frame (both change with frame rate), input read as "is the key down" where "was it just pressed" is meant, allocation in the hot loop, effects that write to simulation state, and shake or flashes with no reduce-motion path.
-- Measure when you can (`references/verification.md`). Say which findings you measured and which you inferred from reading.
+- Measure when you can (`references/verification.md`). Mark each finding **[M]** (measured by running) or **[R]** (inferred from reading).
+- **"Missing" needs an empty search that reached the primitives.** Follow the call path down to the audio, draw or input primitive first: variation, buffering or easing often lives in a shared helper.
+- **In a mature game, count before you tune.** When the basics are all present, the gap is usually proportion: effects that fire on every minor event at the size of a major one. Take an event census: how often each feedback channel fires per minute, and at what magnitude of triggering event (`verification.md` §10; `headless-game.mjs census` for single-file games).
 - Stay on the request. Don't classify every term in a lens. An N/A is worth writing down only when the user would expect the technique and you left it out on purpose.
 
 ## 5. Prioritise and scope
@@ -96,6 +101,7 @@ A polish pass is judged by whether the user's game got better, not by whether it
 
 - **Say when the core loop is missing something** (no threat, no failure state, no goal). Juice amplifies a good loop and cannot rescue a broken one, so this is often the most valuable finding. Put it at the top of the note under "Design recommendations". Build it only if the user asked for gameplay changes or agrees.
 - **A feel fix can change a rule by accident.** Raising gravity lowers the jump, and hitstop that pauses the world delays enemy fire. Check that the level is still completable and that reach, timing and scores are as before, or state the `old → new` values and why.
+- **Forgiveness changes balance too.** An input buffer leaves the maximum fire rate alone but can raise the effective rate by half for someone pressing just faster than the cooldown. Measure the effective rate with jittered, human-like input, report it, and name the window as a constant where `0` turns it off (`references/game-feel.md`, input buffering).
 - **Never retune an existing number silently.** If a rule change must ship with the polish, put it behind a flag that is off by default.
 - **Keep the diff proportionate.** Aim for the smallest change that clearly fixes the symptom. An 80-line game that becomes 1,200 lines has been rewritten. Do the top 3–6 items well and list the rest as next steps.
 - **Ask before architectural changes**: a new netcode model, a different renderer, a new tick rate, a new dependency.
@@ -106,9 +112,10 @@ A polish pass is judged by whether the user's game got better, not by whether it
 - **Keep the tuning together.** Put feel numbers in one block or module, with units in the names. Use the reference values as starting points.
 - **Keep time frame-rate independent.** Count timers in seconds, or in ticks if the sim has a fixed step. Smooth with `1 - exp(-k * dt)`, never with a constant per-frame factor.
 - **Keep presentation out of the simulation.** Shake, particles, flashes and squash live in the draw path and never write to gameplay state. Give them their own random source, because drawing from the simulation's seeded PRNG changes the game and breaks replays. In a networked game, decide for each change which side owns it (`references/platforms.md` §4).
-- **Give motion and flashes a reduce-motion path.** Respect `prefers-reduced-motion` on the web and offer a flag elsewhere. Colour must not be the only signal.
+- **Give motion and flashes a reduce-motion path.** Respect `prefers-reduced-motion` on the web and offer a flag elsewhere. Reduce-motion removes motion, not information: drop the shake, keep a short low-contrast flash or pose that still says what happened. Colour must not be the only signal.
+- **Keep optimistic feedback honest.** In a server-authoritative game, a local sound or flash for an action the server will refuse is a small lie each time. Mirror the server's acceptance rule in the client and play the cue now, when a buffered action fires, or not at all (`references/platforms.md` §4).
 - **Match the codebase.** Use its style, structure, event system and test conventions. Don't add a framework, a settings menu, a debug overlay or a class hierarchy to deliver a feel fix.
-- **Flag what is risky or subjective**, so it can be compared and switched off. One flag per effect is clutter.
+- **Flag what is risky or subjective**, so it can be compared and switched off. One flag per effect is clutter. Approved presentation and forgiveness changes default on; rule changes default off.
 - **Test what the repository tests.** Timers, curves and windows are pure functions and suit unit or property tests ("the buffered jump fires if and only if ground is touched inside the window", "trauma stays in [0, 1] and only decays without new hits"). If the project has no tests, a measured before and after is enough. Don't introduce a test framework for a polish pass.
 
 ## 7. Verify and hand off
@@ -119,6 +126,13 @@ Read `references/verification.md` §1 for the order of checks. The short version
 2. Measure the thing you changed, before and after, in a headless run: jump height and air time, time to top speed, correction size, frame time. One small script is enough. For a single-file browser game, `scripts/headless-game.mjs` runs it in Node with a fake canvas, clock and keyboard (`node scripts/headless-game.mjs game.js` is a smoke test, and `verification.md` §2 shows how to measure with it).
 3. Look at the output if you can (screenshot, terminal frame capture).
 4. Say plainly what you could not verify. Feel needs hands on the controls.
+
+Three traps from real runs (`verification.md` §11–§13):
+- **Timings on a busy machine are noise.** Check the load first, interleave before and after over several runs, report median [min..max], and prefer counts (allocations, calls, draw calls) to wall time. Make sure your tool can see the change at all.
+- **A test that breaks right after you call a new platform API is usually a mock that lacks the method.** Fix the double, not the assertion.
+- **Synthetic input is perfect; people aren't.** Use jittered input, and check timing windows and targets against human limits.
+
+**The playtest is the gate.** A game can pass every check and still not be fun, and feel is the part of this work that automation reaches last. Put a playable change in front of the user early instead of stacking changes in one long unattended run, and ask questions they can answer ("did any press feel ignored?", "could you tell why that failed?") (`verification.md` §14).
 
 **Change note (Fix and Polish modes).** Keep it under a page:
 
@@ -134,7 +148,11 @@ Read `references/verification.md` §1 for the order of checks. The short version
 
 ## Checked
 - Measured: <metric> <before> → <after>
+- Side effects measured: <rule-level numbers a feel change moved, e.g. effective fire rate>
 - Not verified: <what needs a human or hardware>
+
+## Switches
+- <flag or constant>: default <on/off>; how to turn it off
 
 ## Playtest
 - [ ] <a concrete thing to try, and what good feels like>
@@ -153,9 +171,10 @@ Read `references/verification.md` §1 for the order of checks. The short version
 
 ## Top recommendations
 1. **<Technique>** (<lens>): impact High/Med/Low · cost S/M/L
-   - Symptom: what the player experiences now (`path/file.ts:123`)
+   - Symptom [M or R]: what the player experiences now (`path/file.ts:123`)
    - Change: what to build, where, with starting values
    - Verify: the test or measurement, and what to feel for
+   - Disconfirm: the check that would show this recommendation is wrong (run it first when building)
 2. ...
 
 ## Audit
@@ -177,6 +196,10 @@ Read `references/verification.md` §1 for the order of checks. The short version
 ```
 
 For a plan, put the recommendations in the order they should be built, so that each step can be verified and switched off on its own.
+
+## 8. Splitting the work across agents
+
+For a large pass, split by area (one subsystem or set of files per agent, each in its own branch or worktree), not by role: role-based "studios" tend to fail where their work meets. Keep one orchestrator who merges, connects the seams between changes, re-checks each agent's claims, and runs the full test suite once on the merged result. Don't take performance measurements while other agents share the machine (`references/production-and-quality.md`).
 
 ## Symptom index
 
@@ -227,3 +250,7 @@ Translate the technique to the medium; don't drop it. Details and traps are in `
 - **Numbers are starting points.** The reference values are conventional defaults. Tune by playing, and make tuning cheap.
 - **Keep the look coherent.** Don't bolt photoreal techniques onto a stylised game.
 - **Leave a trail.** Name techniques in code, commit messages and notes, so the next session, human or AI, can find and build on them.
+
+## Keeping this skill current
+
+Scaffolding built around a model's current weaknesses expires quickly. Re-run this skill's evals (`evals/` in the source repository) when the model changes. Where the no-skill baseline now matches the skill, cut that material rather than adding more. Keep what still separates the arms: scope discipline, design intent, measurement, and the playtest gate.

@@ -9,6 +9,13 @@ Use what the project already has. In a small game or a single-file prototype, a 
 - **Build:** A single `flags` module, configurable through a query string (`?flag=x`) or environment variable for testing. Log the active flags with each session.
 - **Proportion:** Flag what is risky, subjective or changes rules. A flag per particle effect is clutter, and every flag doubles the states to test. Remove a flag once the decision is made.
 
+### Splitting the work across agents
+- **Split by area, not by role.** Give each agent a set of files or one subsystem (landing feedback, shader warm-up, tick cost), each in its own branch or worktree. A simulated studio of designer, programmer and artist agents tends to fall apart where their work meets.
+- **One orchestrator owns the seams.** After merging, look for places where one change should use another's output (a haptics leaf computing a tier that the landing event now carries). Agents working in parallel can't see each other's changes.
+- **Verify each agent's claims** the way you'd verify a review (`verification.md` §9): read the diff, re-run its measurement if it matters.
+- **Don't measure performance while other agents run.** Run perf work alone (`verification.md` §11).
+- **Run the full suite once on the merged result**, not just each branch's own run.
+
 ### A/B captures
 - Capture the same moment twice, before and after a change: identical seed, inputs and camera. Show them side by side as screenshots, clips or frame-time graphs. This is essential for judging subtle feel and visual changes.
 - **Build:** Deterministic replay (seeded sim plus recorded inputs) makes A/B captures trivial. Use Playwright to drive the browser and capture both.
@@ -28,7 +35,8 @@ Use what the project already has. In a small game or a single-file prototype, a 
 
 ### Playtesting
 - Watch real players without helping them. Note where they hesitate, fail, smile or quit. A small number of players (5 or more) finds most of the big problems.
-- **For AI-assisted development:** End each polish change with a concrete playtest checklist ("jump off the ledge one frame late — it should still work").
+- **For AI-assisted development:** End each polish change with a concrete playtest checklist ("jump off the ledge one frame late — it should still work"). Passing every automated check doesn't mean the game is fun; the playtest is the gate (`verification.md` §14).
+- **Get it playable early.** A rough playable step, tried by a person, catches problems that a long unattended run builds on top of.
 
 ### Crash reporting
 - Capture unhandled errors with context (version, state summary, last N inputs) on both client and server. Use an error boundary in UI frameworks. The game should degrade gracefully, not white-screen.
