@@ -9,7 +9,7 @@ Players describe **symptoms** ("floaty", "laggy", "unfair", "boring"). Developer
 
 The vocabulary comes from Ziwen Xu's game dev vocabulary list (https://x.com/ziwenxu_/status/2129076297951322265). The files in `references/` expand every term. They are lookup tables: read the section you need, not the whole file.
 
-**What matters most here is judgement, not vocabulary.** Capable models already know most of these techniques. In evals, the skill's gain came from scope and safety: not quietly changing the rules, keeping effects out of the simulation, adding reduce-motion paths, and checking before claiming. The parts that last are respecting design intent, measuring before and after, re-checking claims, and putting a playable change in front of a person. The lookup tables help most where your own knowledge is thin.
+**What matters most here is judgement, not vocabulary.** Capable models already know most of these techniques. In evals, the skill's gain came from scope and safety: not quietly changing the rules, keeping effects out of the simulation, adding reduce-motion paths, and checking before claiming. The parts that last are respecting design intent, measuring before and after, and putting a playable change in front of a person. The lookup tables help most where your own knowledge is thin.
 
 ## 1. Size the job
 
@@ -24,7 +24,6 @@ The easiest way to waste the user's time with this skill is to run a full audit 
 - In Fix and Polish mode, skip the audit table and the review report. They cost time and the user asked for a better game, not a document.
 - When two modes fit, take the smaller one and offer the larger at the end.
 - When the user says not to change code, don't.
-- **When you are building from a review or a recommendation list** (yours, another agent's or a person's), treat each item as a hypothesis. Reproduce the symptom or write its failing test before you change code. If the test passes on the current code, keep it as a guard, skip the fix, and say so (`references/verification.md` §9).
 
 ## 2. Profile the game
 
