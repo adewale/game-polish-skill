@@ -17,7 +17,12 @@ Lessons from three sources: Wharton Generative AI Labs' `gamedev-skillset` repos
 - **Playtest answers on a scale, one effect at a time, and "is it more fun than before?"** (`verification.md` §14); the scope of every "pass" (`verification.md` §17); phone-sized DPR-2 screenshots (`verification.md` §5).
 - **Cross-browser maths breaks determinism** (`multiplayer-and-correctness.md`), **second-minute hook** (`fun-and-motivation.md`), **the builder is a poor verifier** (`production-and-quality.md`).
 - `headless-game.mjs`: `g.burst(frames, { sample })` records draws and sampled values per frame.
-- Evals: `flat-painterly-scene` gets three harder checks (double-counted parallax, alpha-edge halos, rider readability). Four `holdout` cases: `holdout-unfair-turret`, `holdout-icy-topdown`, `holdout-lagcomp-review`, `holdout-gc-stutter`.
+- Evals: `flat-painterly-scene` gets three harder checks (double-counted parallax, alpha-edge halos, rider readability). `review-claims-confident` (the claim test without the hints). Four `holdout` cases: `holdout-unfair-turret`, `holdout-icy-topdown`, `holdout-lagcomp-review`, `holdout-gc-stutter`.
+- Eval results (Sonnet, 3 runs per arm): tune 92% with the skill vs 81% without (p = 0.043); holdout 87% vs 87% raw and 97% vs 90% after correcting six grader false negatives in both arms. Haiku on the v0.2.0 skill: 88% vs 71%. Details in the README.
+
+### Removed
+
+- The `SKILL.md` §1 bullet on treating a review's items as hypotheses. Haiku, Sonnet and Opus all re-check claims without the skill, even on the harder, hint-free case. The guidance stays in `verification.md` §9.
 
 ## [0.2.0] - 2026-12-08
 

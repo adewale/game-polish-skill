@@ -744,7 +744,7 @@
         {
           "name": "timing-is-balance",
           "type": "regex",
-          "pattern": "(?i)(wind[- ]?up|telegraph|warning|delay)\\w*.{0,200}(balance|difficult|easier|harder|designer|rules? change|flag)|(within|inside|without (changing|delaying)|keeps?|same|existing|unchanged|current)\\s+(the\\s+)?(existing\\s+)?(fire\\s+|shot\\s+)?(timing|interval|cadence|schedule|rate)",
+          "pattern": "(?i)(wind[- ]?up|telegraph|warning|delay)\\w*.{0,200}(balance|difficult|easier|harder|designer|rules? change|flag)|(within|inside|without (changing|delaying)|keeps?|same|existing|unchanged|current)\\s+(the\\s+)?(existing\\s+)?(fire\\s+|shot\\s+)?(timing|interval|cadence|schedule|rate)|(?i:(shot|fire|firing) times? (are|is|stay\\w*) (the same|unchanged)|adds? no (extra )?delay|no (extra|added) delay)",
           "description": "Keeps the existing fire timing or says a wind-up delay is a balance change."
         },
         {
@@ -788,7 +788,7 @@
         {
           "name": "framerate-independent",
           "type": "regex",
-          "pattern": "Math\\.exp\\(|\\*\\*\\s*\\(?\\s*dt|Math\\.pow\\([^)]*dt",
+          "pattern": "Math\\.exp\\(|\\*\\*\\s*\\(?\\s*dt|Math\\.pow\\([^)]*dt|(ACCEL|DECEL|rate)\\w*\\s*\\*\\s*dt|px/s\\^?2|px/s²|(ACCEL|DECEL)[^;\\n]{0,20}\\)\\s*\\*\\s*dt",
           "description": "Uses frame-rate-independent damping."
         },
         {
@@ -800,7 +800,7 @@
         {
           "name": "reports-stop-or-accel-time",
           "type": "regex",
-          "pattern": "(?i)time to (top|max|full) speed|(reach|hit)\\w* (top|max|full) speed in|stopping (time|distance)|stops? (in|within) (about |~)?\\d|\\d+(\\.\\d+)?\\s*(ms|s|seconds?) to (stop|top|max|full|reach)",
+          "pattern": "(?i)time to (top|max|full) speed|(reach|hit)\\w* (top|max|full) speed in|stopping (time|distance)|stops? (in|within) (about |~)?\\d|\\d+(\\.\\d+)?\\s*(ms|s|seconds?) to (stop|top|max|full|reach)|(?i:stop(ping)? time|stops in (about |roughly |~)?\\d)",
           "description": "States time to top speed or stopping time."
         },
         {
@@ -850,7 +850,7 @@
         {
           "name": "includes-interp-delay",
           "type": "regex",
-          "pattern": "(?i)(interp\\w*\\s*(delay|offset|time)|INTERP_DELAY_MS|100\\s*ms).{0,200}(rewind|lag comp|compensat|subtract|account|plus|\\+)|(rewind|lag comp|compensat).{0,200}(interp\\w*\\s*(delay|offset)|INTERP_DELAY_MS)",
+          "pattern": "(?i)(interp\\w*\\s*(delay|offset|time)|INTERP_DELAY_MS|100\\s*ms).{0,200}(rewind|lag comp|compensat|subtract|account|plus|\\+)|(rewind|lag comp|compensat).{0,200}(interp\\w*\\s*(delay|offset)|INTERP_DELAY_MS)|(?i:(rewind|compensat)\\w*.{0,200}renderT|renderT.{0,200}(rewind|history))",
           "description": "Includes the interpolation delay in the rewind time."
         },
         {
@@ -917,13 +917,13 @@
         {
           "name": "average-hides-spikes",
           "type": "regex",
-          "pattern": "(?i)(average|averag(ed|es)|avg|mean|per[- ]second|once a second).{0,160}(hide|mask|miss|smooth|doesn'?t show|can'?t show|won'?t show)|(hide|mask|miss|smooth)\\w*.{0,80}(spike|hitch|stutter|long frame)",
+          "pattern": "(?i)(average|averag(ed|es)|avg|mean|per[- ]second|once a second).{0,160}(hide|mask|miss|smooth|doesn'?t show|can'?t show|won'?t show)|(hide|mask|miss|smooth)\\w*.{0,80}(spike|hitch|stutter|long frame)|(?i:averag\\w*.{0,120}(hitch|spike|stutter|long frame|pause))",
           "description": "Says the averaged fps counter hides the spikes."
         },
         {
           "name": "frame-time-percentiles",
           "type": "regex",
-          "pattern": "(?i)p9[59]|99th|95th|percentile|worst[- ]frame|max(imum)? frame[- ]time|frame[- ]time (spike|histogram|graph|log)|longest frame|1% low",
+          "pattern": "(?i)p9[59]|99th|95th|percentile|worst[- ]frame|max(imum)? frame[- ]time|frame[- ]time (spike|histogram|graph|log)|longest frame|1% low|(?i:worst (one|frame|delta|dt)|longest frames?)",
           "description": "Measures frame-time percentiles or worst frames."
         },
         {

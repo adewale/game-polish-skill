@@ -41,9 +41,56 @@ scripts/                           CI checks: install boundary, frontmatter, voc
 
 Copy `skills/game-polish` into your agent's skills folder. For Claude Code that's `~/.claude/skills/game-polish`, or `.claude/skills/game-polish` inside a project. The headless script needs Node 18 or newer.
 
-## Eval results (Sonnet)
+## Eval results
 
 [skill-eval-harness](https://github.com/adewale/skill-eval-harness) 0.6.0, `claude-sonnet-5-5`. Graders are deterministic and read the answer text (see [`evals/shared-harness.md`](evals/shared-harness.md)).
+
+### v0.3.0 (2026-12-09): 10 `tune` + 4 `holdout` cases, 3 runs per arm
+
+| | With skill | Without skill |
+|---|---|---|
+| Tune pass rate | **92%** | 81% |
+| Holdout pass rate, raw | 87% | 87% |
+| Holdout pass rate, graders corrected | **97%** | 90% |
+| Median time per run (tune) | 36 s | 29 s |
+| Cost (tune + holdout, 42 runs per arm) | $7.61 | $4.87 |
+
+Tune lift is **+11 points** (sign-flip p = 0.043 over 10 cases). Holdout lift after correction is +7 points, but with 4 cases no result can be significant (p = 0.5), so read it as "not worse on unseen cases", not as proof of a gain.
+
+| Case | With | Without | Note |
+|---|---|---|---|
+| `buffer-side-effect` | 83% | 50% | Without the skill, no run mentions the effective fire-rate rise or an off switch |
+| `tui-kill-feedback` | 100% | 75% | No reduce-motion and a shake wider than one cell without the skill |
+| `audio-only-no-juice` | 100% | 78% | No pitch variation without the skill |
+| `lifeless-shooter-polish` | 81% | 62% | With the skill, all 3 runs used a white kill flash ring and no hitstop. The grader wants the words "hitstop" or "impact flash", so this is probably a wording miss |
+| `boring-runner-review` | 100% | 89% | |
+| `floaty-platformer-fix` | 88% | 83% | Two with-skill runs again left the frame-rate-dependent camera alone as out of scope |
+| `flat-painterly-scene` (harder) | 89% | 85% | Still doesn't separate the arms. Both arms find the double parallax and the alpha halos. Neither ever says the rider must stay readable (0 of 6 runs) |
+| `multiplayer-jitter-advice` | 88% | 92% | Within noise: one or two misses per arm |
+| `review-claims-verify` | 100% | 100% | Saturated |
+| `review-claims-confident` (new) | 94% | 100% | Saturated. The one with-skill miss is the landing-impact check, not the claims |
+| `holdout-icy-topdown` | 100% | 80% | Without the skill, no separate deceleration in 2 of 3 runs |
+| `holdout-unfair-turret` | 100% | 87% | |
+| `holdout-gc-stutter` | 94% | 94% | |
+| `holdout-lagcomp-review` | 93% | 100% | One with-skill run sends `renderT` and rewinds to it, but the grader can't link the two across lines |
+
+**Grader corrections on the holdout, applied to both arms after reading failures in both:**
+- The icy case's frame-rate check only accepted `exp`/`pow`. All three with-skill runs used a fixed px/s² rate times `dt`, which is just as frame-rate independent.
+- "Rewind targets to `renderT`" wasn't counted as including the interpolation delay.
+- "Shot times are the same as before, so the telegraph adds no delay" wasn't counted as keeping the timing.
+- "Log the worst one" wasn't counted as a worst-frame measurement.
+- On the without-skill side: "a stop time of about 0.1 s" and "averages over a whole second, so one 80 ms hitch still reads as about 60" were missed.
+
+The tune graders were not changed.
+
+**Haiku (`claude-haiku-5-5`, v0.2.0 skill, 9 tune cases, 2 runs per arm):** 88% with the skill vs 71% without (p = 0.125). The skill helps the smaller model on the same cases as Sonnet: `lifeless-shooter-polish` 93% vs 36%, `buffer-side-effect` 88% vs 38%, `tui-kill-feedback` 88% vs 56%. With the skill, Haiku runs take about twice as long (50 s vs 27 s median).
+
+**What we cut, and why.** Re-checking a review's claims doesn't need the skill. Haiku, Sonnet and Opus all did it unprompted on `review-claims-verify`. The case's prompt and review said the contractor had only "skimmed" the code, which gives it away, so we added `review-claims-confident`: a confident review, with the existing buffer and pitch spread in other files under names that don't say "buffer". Haiku and Sonnet still did it unprompted. The `SKILL.md` bullet is gone, the detail stays in `verification.md` §9, and both cases stay as regression guards.
+
+**What this suggests:**
+- **The tune lift fell from +17 to +11 points, mostly because of what changed in the case set.** This round added a saturated case and a harder painterly case that both arms miss in the same way, and the `lifeless-shooter-polish` wording miss costs the skill arm too. Where the arms do separate, the gain is still scope and safety: not changing the rules quietly, reduce-motion, keeping effects out of the sim, and reporting side effects.
+- **"Harder" checks that both arms miss don't separate the arms.** No run in either arm mentioned the rider's readability unprompted, even though the skill's rendering checklist asks for it. That is a sign the checklist is too deep in the references to be reached on a rendering fix.
+- **Holdouts written by the author of the skill edits are weak evidence.** These four were written in the same session as the 0.3.0 edits. Cases from a third party would be a better test.
 
 ### v0.2.0 (2026-12-08): 9 `tune` cases, 2 runs per arm
 
