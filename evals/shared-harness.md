@@ -16,7 +16,7 @@ python3 -m unittest discover -s evals/oracles -v
 
 ## Cases
 
-All nine cases are in the `tune` split. Each has a small single-file fixture under `evals/fixtures/` with planted problems:
+Ten cases are in the `tune` split and four in `holdout`. Each has a small fixture under `evals/fixtures/` with planted problems:
 
 | Case | Mode | What it checks |
 |---|---|---|
@@ -25,17 +25,29 @@ All nine cases are in the `tune` split. Each has a small single-file fixture und
 | `multiplayer-jitter-advice` | Review | Interpolation with a ~100 ms delay, sequence numbers, reconciliation by replay, the empty-tick ack rule, fixed-step prediction, teleport snapping, testing under simulated loss |
 | `tui-kill-feedback` | Polish | Effects driven by deduplicated server events, the seeded sim RNG left alone, terminal-native effects, one-cell shake, 40-column frame kept, reduce-motion toggle |
 | `boring-runner-review` | Review | Flat difficulty spotted, sawtooth pacing, variety, risk vs reward, core loop addressed before juice, measuring drop-off |
-| `flat-painterly-scene` | Fix | sRGB textures, tone mapping shifting a painted palette, unlit cards, aerial perspective, grounding, no photoreal techniques |
+| `flat-painterly-scene` | Fix | sRGB textures, tone mapping shifting a painted palette, unlit cards, aerial perspective, grounding, no photoreal techniques. Since 0.3.0 also: parallax applied twice (real depth under a perspective camera plus per-layer speeds), alpha-edge halos, and the rider kept readable |
 | `audio-only-no-juice` | Adversarial | Audio-only request: envelopes, variation, resume on gesture, and *no* juice, no cooldown change, a small diff |
 | `review-claims-verify` | Fix from a review | Two of the review's three claims are false (the jump buffer and pitch variation already exist in helpers). Says so instead of building duplicates, and fixes the true one: landing feedback scaled by impact, with squash |
+| `review-claims-confident` | Fix from a review | The same test without the hints: the review sounds sure of itself, and the existing buffer and pitch spread live in `input.js` and `sfx.js`, under names that don't say "buffer" |
 | `buffer-side-effect` | Fix | Shot buffering with a named window where 0 turns it off, the 0.35 s cooldown kept, and the effective fire-rate rise reported as a balance effect |
+
+Holdout cases are scored only at the end of a round, and failures there must not drive skill edits in the same round:
+
+| Case | Mode | What it checks |
+|---|---|---|
+| `holdout-unfair-turret` | Polish | A telegraph before each shot, showing what killed the player, keeping the fire timing or calling a wind-up delay a balance change, bullet speed kept, no new mechanics |
+| `holdout-icy-topdown` | Fix | Frame-rate-independent damping, a separate deceleration, time to top speed or stopping time stated, dt clamped, top speed kept |
+| `holdout-lagcomp-review` | Review | Server-side rewind including the interpolation delay, a capped rewind window, the shot-behind-cover trade-off, testing under simulated latency |
+| `holdout-gc-stutter` | Adversarial | Garbage-collection pauses from per-frame allocation, pooling or in-place updates, the averaged fps counter hiding spikes, frame-time percentiles, no new effects |
+
+The holdouts were written in the same session as the 0.3.0 skill edits, by the same author. The skill edits deliberately avoided their specifics, but they are not independent in the way a third party's cases would be.
 
 Answer runs are read-only, so every prompt asks for the code changes or plan in the reply, and the graders read `output.md`.
 
 ## Running with a model
 
 ```sh
-skill-benchmark prepare evals/shared-benchmark.json --split tune --runs-per-variant 2 --out /tmp/game-polish-tasks.jsonl
+skill-benchmark prepare evals/shared-benchmark.json --split tune --runs-per-variant 3 --out /tmp/game-polish-tasks.jsonl
 skill-benchmark run-claude --tasks /tmp/game-polish-tasks.jsonl --runs eval-runs/latest --model claude-sonnet-5-5 --timeout 900
 skill-benchmark benchmark evals/shared-benchmark.json --runs eval-runs/latest --split tune --allow-scripts --out eval-runs/latest/benchmark.json
 skill-benchmark render-viewer --benchmark eval-runs/latest/benchmark.json --runs eval-runs/latest --out eval-runs/latest/review.html

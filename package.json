@@ -1,6 +1,6 @@
 {
   "name": "game-polish-skill",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "description": "Agent Skill that improves games with named game-dev craft techniques: game feel, fun, responsiveness, netcode, performance, rendering, audio and production quality.",

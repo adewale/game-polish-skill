@@ -17,7 +17,9 @@ Feel cannot be fully verified by a script, but most of what makes a feel change 
 12. When a test breaks after you add an API call
 13. Real input and human limits
 14. Playtests: the gate a checklist cannot pass
-15. What to tell the user
+15. State versus observation, reset paths and the adversarial order
+16. Engines other than the browser
+17. What to tell the user
 
 ---
 
@@ -30,7 +32,7 @@ Go from cheap to expensive, and stop when the remaining risk is only "how it fee
 3. **The existing tests pass.** Run the narrow suite for the package you touched first, then the full one.
 4. **The number you meant to change did change**, and the numbers you did not mean to change did not (§2–§4).
 5. **It looks right.** A screenshot or a captured terminal frame at the moment of the effect (§5, §6).
-6. **A human plays it.** Write the playtest checklist (§14, §15).
+6. **A human plays it.** Write the playtest checklist (§14, §17).
 
 Keep the effort proportionate. One small script that prints before and after values is enough for a jump fix. Don't build a harness.
 
@@ -93,7 +95,7 @@ The claim to prove is "the effects changed how it looks and sounds, and nothing 
 - **Effects end.** After the last event, shake offset returns to exactly zero, particle count returns to zero, and no timer is left negative or running.
 - **Bounds.** Trauma stays in [0, 1]. The shake offset never exceeds its maximum.
 - **Reduce motion.** With the reduce-motion setting on, the shake offset stays at or near zero and flashes are replaced or dimmed.
-- **Draw output.** If rendering goes through a pure "build draw commands" step, snapshot the commands for the frames around an event. With `headless-game.mjs`, `g.draws` holds the canvas calls of the last frame, so you can look for the `translate` that carries the shake.
+- **Draw output.** If rendering goes through a pure "build draw commands" step, snapshot the commands for the frames around an event. With `headless-game.mjs`, `g.draws` holds the canvas calls of the last frame, so you can look for the `translate` that carries the shake. `g.burst(30, { sample: ['player.x', 'score'] })` records the canvas calls and those values for each of the next 30 frames, which is how to observe an effect over time rather than sample it once (§15).
 
 ## 5. Browser games with Playwright
 
@@ -102,6 +104,7 @@ Use Playwright when the project already has it or the change is visual. Don't in
 - **Make the run repeatable.** Seed randomness through a query parameter or `page.addInitScript`. Control time with `page.clock` (Playwright 1.45+), which fakes `Date`, timers, `performance.now` and `requestAnimationFrame`: `await page.clock.install()` then `await page.clock.runFor(500)`.
 - **Drive input** with `page.keyboard.down('ArrowRight')` and `up`, not `press`, when the game reads held keys.
 - **Capture the moment.** Take screenshots just before, during and after the event. Looking at three frames tells you more than reading the code again.
+- **Check a phone-sized, high-DPI viewport too** (`deviceScaleFactor: 2`, about 390 px wide). One canvas game drew its sprites at the wrong scale only on real phones, and the desktop DPR-1 tests hid it completely.
 - **Collect errors.** `page.on('pageerror', …)` and console errors should be empty.
 - **Reduce motion.** `await page.emulateMedia({ reducedMotion: 'reduce' })`.
 - **WebGL.** Headless Chromium usually renders with software GL. Screenshots are valid. Frame times are not, so compare draw calls, triangles and program counts instead (`platforms.md` §3). If a canvas screenshot is blank, capture in the same task as the render or create the renderer with `preserveDrawingBuffer: true` in the test build.
@@ -192,11 +195,30 @@ Games that pass every automated check are often still not fun. Feel and fun are 
 - **Get something playable early.** A rough, playable change after the first step beats a polished one after a long unattended run. Ask the user to try it before stacking more changes on top.
 - **Ask questions the player can answer**: "Did any press feel ignored?", "Could you tell why that landing failed?", "Did anything feel unfair?", "Where did you stop wanting to play?"
 - **Watch, don't explain.** If you have to tell the player what a cue means, the cue doesn't work yet.
+- **Give answers a scale.** "Shake on hit: didn't notice / too subtle / right / too much / nauseating" is quicker to answer, and easier to turn into a change, than "how does it feel?". Map each answer off "right" to a specific constant.
+- **One effect at a time, then compare.** Ask after each change, not after six. End with: "Is it more fun than before these changes?" If the answer is "the same" or "worse", back the juice off. "Okay-ish" is not yes.
 - **AI review of recorded play can help, not replace.** A model watching a recording can catch an unreadable cue or a stuck state. It doesn't know whether the game is fun for this designer's audience.
 
-## 15. What to tell the user
+## 15. State versus observation, reset paths and the adversarial order
+
+- **A state check is not an observation.** Reading a variable once (`timeScale`, `flashTimer > 0`) proves state, not what the player sees. For a claim about motion or a visual, capture several frames over time and look at them. Mark such a claim as read, not measured, until you have.
+- **A screenshot you glanced at is not verified either.** One agent reviewed screenshots throughout a build and shipped characters with giant black spheres on them. When anything in a frame looks odd, stop and explain it before moving on.
+- **Assert world state on reset and transition paths.** Restart, respawn, level change and game over are where the bugs hide: a restart that resets the cargo but leaves the truck where it was, a stale score after restarting mid-collapse, an instant re-win. Check positions, score and timers, not just the flags.
+- **Run the adversarial order** when no fresh tester is available: die in the first second, hold one key for 10 s, mash restart five times in two seconds, switch tabs or blur mid-effect, resize the window during play, and press every key during hitstop and transitions.
+- **Some things only a human can check.** Cursor lock, sensitivity, recovery after a mistake, whether a signal reads correctly, harsh or loud audio, and flashing or nausea. One audio effect gave a playtester a headache, and no automated run would have caught it. Mark any sign-off on these as provisional until a person confirms it.
+
+## 16. Engines other than the browser
+
+`headless-game.mjs` covers single-file browser games. Elsewhere, use the engine's own headless mode:
+
+- **Godot 4:** `godot --headless --path . --quit-after 300 res://main.tscn > run.log 2>&1`, then `grep -nE "SCRIPT ERROR|^ERROR:" run.log`. The exit code stays 0 after script errors, and a failed `assert()` can hang a test runner, so count failures yourself and exit with `quit(1)` when any fail.
+- **Unity:** `-batchmode -nographics -runTests -testPlatform PlayMode -testResults results.xml`. Drive timing through `Time.captureDeltaTime` or a fixed step so measurements repeat.
+- **Any runner:** before trusting a green run, break one assertion on purpose and confirm the run fails, then put it back. A runner that always passes is worse than none.
+
+## 17. What to tell the user
 
 - A small table of measured values, before → after.
 - What you checked by running, and what you only inferred from reading.
 - What you could not verify: the feel itself, real devices, real terminals, real network conditions.
+- The scope of every "pass": "The smoke run covers launch, input and the effect firing. It says nothing about whether it is fun." Without that line, a pass gets read as "the game is good".
 - A playtest checklist of concrete actions with the expected sensation. For example: "Run off the left edge of the top platform and press jump just after leaving it. You should still jump." "Press jump just before you land. You should jump again on touchdown." "Tap jump. It should be a short hop."

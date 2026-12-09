@@ -103,6 +103,8 @@ A polish pass is judged by whether the user's game got better, not by whether it
 - **A feel fix can change a rule by accident.** Raising gravity lowers the jump, and hitstop that pauses the world delays enemy fire. Check that the level is still completable and that reach, timing and scores are as before, or state the `old → new` values and why.
 - **Forgiveness changes balance too.** An input buffer leaves the maximum fire rate alone but can raise the effective rate by half for someone pressing just faster than the cooldown. Measure the effective rate with jittered, human-like input, report it, and name the window as a constant where `0` turns it off (`references/game-feel.md`, input buffering).
 - **Never retune an existing number silently.** If a rule change must ship with the polish, put it behind a flag that is off by default.
+- **Protect the pillar.** Write down the number that carries the game's fantasy (top speed, jump height, time to kill) before you start, and check it at the end. Small tuning rounds add up: in one AI-built game they walked top speed from 12 to 4.5 m/s, and the fantasy went with it.
+- **Back balance recommendations with a run when you can.** If the game has AI players or scripted input, put the proposed change behind an override and run both versions, reporting outcome numbers such as match length, comeback rate or completion time. That gives the designer something better than an opinion to decide on.
 - **Keep the diff proportionate.** Aim for the smallest change that clearly fixes the symptom. An 80-line game that becomes 1,200 lines has been rewritten. Do the top 3–6 items well and list the rest as next steps.
 - **Ask before architectural changes**: a new netcode model, a different renderer, a new tick rate, a new dependency.
 
@@ -132,7 +134,9 @@ Three traps from real runs (`verification.md` §11–§13):
 - **A test that breaks right after you call a new platform API is usually a mock that lacks the method.** Fix the double, not the assertion.
 - **Synthetic input is perfect; people aren't.** Use jittered input, and check timing windows and targets against human limits.
 
-**The playtest is the gate.** A game can pass every check and still not be fun, and feel is the part of this work that automation reaches last. Put a playable change in front of the user early instead of stacking changes in one long unattended run, and ask questions they can answer ("did any press feel ignored?", "could you tell why that failed?") (`verification.md` §14).
+**The playtest is the gate.** A game can pass every check and still not be fun, and feel is the part of this work that automation reaches last. Put a playable change in front of the user early instead of stacking changes in one long unattended run, and ask questions they can answer ("did any press feel ignored?", "could you tell why that failed?"), with a scale for the answer (`verification.md` §14).
+
+**Your own checks are provisional on the human path.** A headless run can't feel cursor lock, sensitivity, harsh audio, flashing, or whether a hazard reads as a reward. Say what each pass covers and what it doesn't, and check restart and transition paths against world state, not flags (`verification.md` §15).
 
 **Change note (Fix and Polish modes).** Keep it under a page:
 

@@ -126,6 +126,7 @@ These apply to servers (rooms, matchmakers, Durable Objects, actors), to async c
 - **What:** The same initial state plus the same inputs gives the same result every time.
 - **Build:** Use a seeded PRNG passed through state (never `Math.random()` in the sim). Don't let wall-clock time leak into the sim. Use a stable iteration order (no relying on object key order from untrusted sources, and don't use unordered sets for sim order). Write a pure `reduce(state, input) → state`.
 - **Benefits:** Replays, rollback, reproducible bug reports and property tests.
+- **Cross-platform trap:** `Math.sin`, `cos`, `exp` and `pow` can return slightly different results in different browsers and CPUs. That is enough to desync lockstep play and replays across machines (one browser RTS hit this). Use your own maths or fixed point in the sim if results must match across machines.
 - **Find:** `Math.random|Date.now|performance.now` inside sim code
 
 ### Fixed timestep

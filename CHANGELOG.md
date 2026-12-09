@@ -2,6 +2,23 @@
 
 All notable changes to the game-polish skill are documented in this file.
 
+## [0.3.0] - 2026-12-09
+
+Lessons from three sources: Wharton Generative AI Labs' `gamedev-skillset` repository (its retros on 13 AI-built games), the `awesome-gamedev-agent-skills` pack on skills.sh, and Simon Willison's game-design posts (Battle Drones, the Raccoon Heist games, Tuning Canabalt).
+
+### Added
+
+- **Time scale and juice mechanics** (`game-feel.md` §3): one writer for `timeScale` (min of factors, newest hitstop restores), scaled or real time per effect, audio isn't slowed by time scale, world freezes under about 150 ms; fire tiered feedback bundles from one call, stagger chain events 0.1–0.4 s, snap effects back to cached rest values.
+- **Forgiveness example** (`game-feel.md` §1): Canabalt's 12×14 hitbox in a 24×24 sprite and roofs 8 px wider than drawn.
+- **Comprehension is a gate** (`game-feel.md` §7): nothing dangerous may read as a reward.
+- **Protect the pillar and back balance recommendations with a run** (`SKILL.md` §5).
+- **Your own checks are provisional on the human path** (`SKILL.md` §7, `verification.md` §15): state checks vs observation over several frames, world-state assertions on restart and transition paths, an adversarial order for when no fresh tester exists, and the items only a person can check.
+- **Engines other than the browser** (`verification.md` §16): Godot and Unity headless commands, and breaking one assertion on purpose to prove a runner can fail.
+- **Playtest answers on a scale, one effect at a time, and "is it more fun than before?"** (`verification.md` §14); the scope of every "pass" (`verification.md` §17); phone-sized DPR-2 screenshots (`verification.md` §5).
+- **Cross-browser maths breaks determinism** (`multiplayer-and-correctness.md`), **second-minute hook** (`fun-and-motivation.md`), **the builder is a poor verifier** (`production-and-quality.md`).
+- `headless-game.mjs`: `g.burst(frames, { sample })` records draws and sampled values per frame.
+- Evals: `flat-painterly-scene` gets three harder checks (double-counted parallax, alpha-edge halos, rider readability). Four `holdout` cases: `holdout-unfair-turret`, `holdout-icy-topdown`, `holdout-lagcomp-review`, `holdout-gc-stutter`.
+
 ## [0.2.0] - 2026-12-08
 
 Lessons from using the skill on two real games (a server-authoritative terminal and web shooter, and a large canvas/three.js ride game with seven review recommendations built by four parallel agents), and from Wharton Generative AI Labs' "Pre-Obsoleted Report 1" on building games with AI.

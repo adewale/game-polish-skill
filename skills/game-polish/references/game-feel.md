@@ -65,6 +65,7 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 - **What:** Generous ledge-grab and landing tolerance, and hitboxes that favour the player: hurtboxes smaller than the sprite, pickup boxes larger.
 - **Missing →** Deaths that look undeserved.
 - **Build:** Make the player's hurtbox about 60–80% of the visual size. Make pickup and grab radii 110–150% of the visual size. Add ledge snapping when the player lands within a few px of an edge.
+- **Example:** Canabalt's runner has a 12×14 hitbox inside a 24×24 sprite, set far enough back that you can run off a roof and still jump, and roofs extend 8 px past their visible edge so a slightly late jump still lands. Forgiveness hidden in hitboxes and ledges is how a hard game feels fair. It is also a difficulty lever, so measure what it changes (§1, input buffering).
 - **Find:** `hitbox|hurtbox|collisionRect|radius`
 
 ### Step-up / step offset
@@ -146,8 +147,11 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
   - Take the maximum of the current and new freeze. Adding them makes rapid hits stall the game.
   - Match it to the hit rate. In a shooter that kills several enemies a second, use 0–2 frames for ordinary kills and save real hitstop for big ones.
   - A world freeze delays everything, including enemy attacks and cooldowns. Decide whether timers run during the freeze, and keep it consistent.
+  - **One writer for the time scale.** When hitstop, slow-mo and pause each set `timeScale` and restore the value they found, they restore each other's values and the game sticks in slow motion. Give each system a factor and set `timeScale = min(factors)` in one place every frame. With overlapping hitstops, only the newest may restore.
+  - **Scaled or real time, per effect.** Shake decay and UI tweens usually run on real (unscaled) time, or the camera freezes off-centre and menus crawl during the stop. Engine time scale doesn't slow audio, so a long freeze plays the impact sound over a still picture.
+  - Keep routine world freezes under about 150 ms, and save the longer ones above for rare, big moments. Frequent long freezes read as lag.
 - **Multiplayer:** Don't pause the authoritative sim. Freeze the presentation of the involved entities locally (hold their sprite pose, delay the interpolation catch-up), then ease back.
-- **Find:** `hitstop|hitStop|freeze|hitPause|timeScale`
+- **Find:** `hitstop|hitStop|freeze|hitPause|timeScale|slowMo|slowmo`
 
 ### Impact frame
 - **What:** One or a few frames of a stylised, high-contrast image at the moment of impact. Examples: a white silhouette, an inverted palette, a flash, a smear frame, or a held "pose" frame.
@@ -174,6 +178,10 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 - **Build:** Make a central `onEvent(type)` that fans out to the presentation systems. That one place makes it easy to audit coverage. Build an "event × channel" table and fill the gaps for important events.
 - **Rule of thumb:** Core-loop events such as shoot, hit, collect and die each get at least 3 channels, within about 100 ms of the event.
 - **Find:** Event bus names, `playSound|emit|spawnParticles`
+
+- **Fire bundles, not effects.** Give each event a tier (small, medium, large) and fire that tier's whole bundle from one `feedback(tier, pos)` call, so the game stays in proportion when someone adds an effect later.
+- **Stagger chains.** Events that should read as separate moments (a chain of explosions, a combo) need 0.1–0.4 s between them. In one frame they read as one blur.
+- **Return to rest.** Cache each effect's rest value (camera home, mixer level, scale) once, and snap back to it at the end. Reading the current value as "home" when an effect starts drifts further on every overlapping trigger.
 
 ### Haptics / rumble
 - **What:** Controller or phone vibration that matches events.
@@ -285,4 +293,5 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
   - Reserve one hue for "danger".
   - Keep projectiles high-contrast and distinct from the player's own.
   - Check the game in greyscale.
+- **Comprehension is a gate, not polish.** Ask of every element: how does the player know the difference between dangerous and helpful, interactive and decorative? One AI-built game shipped a lethal hazard that read as a power-up while every automated test passed.
 - **Test:** A screenshot test or contrast report on projectiles against the background. In a TUI, check the colours on both light and dark terminal themes.

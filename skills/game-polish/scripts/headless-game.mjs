@@ -30,6 +30,7 @@
 //   g.calls                      // [{ name, t, args }] for every call to a watched function
 //   g.unwatched                  // watched names that are not global functions (see below)
 //   g.cpuMs                      // real CPU milliseconds spent in each frame (noisy; see machineLoad)
+//   g.burst(30, { sample: ['player.x', 'score'] })  // per-frame { t, draws, values }: observe, don't sample once
 //
 // `watch` wraps top-level `function name() {}` declarations, which are properties of
 // the global object in a classic script. `const name = () => {}` is not, so it cannot
@@ -167,6 +168,20 @@ export function loadGame(file, { seed = 1, width = 800, height = 600, reducedMot
     }
   };
   game.run = (seconds, dt = 1 / 60) => { for (let t = 0; t < seconds; t += dt) game.frame(dt); };
+  // Observe over time instead of sampling once: runs `frames` frames and records, per frame,
+  // the canvas calls and the value of each expression in `sample` (e.g. 'player.x', 'score').
+  game.burst = (frames, { dt = 1 / 60, sample = [] } = {}) => {
+    const out = [];
+    for (let i = 0; i < frames; i++) {
+      game.frame(dt);
+      const values = {};
+      for (const expr of sample) {
+        try { values[expr] = structuredClone(game.get(expr)); } catch (err) { values[expr] = `error: ${err.message}`; }
+      }
+      out.push({ t: game.now / 1000, draws: game.draws, values });
+    }
+    return out;
+  };
   return game;
 }
 

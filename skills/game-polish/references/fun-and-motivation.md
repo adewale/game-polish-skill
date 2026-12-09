@@ -19,6 +19,7 @@ This file covers why players keep playing. These are design lenses, not code pat
 - **Ask:** What cycle does the player repeat every 5–30 seconds, made of verbs performed every second or two, and is it satisfying on its own, with no rewards attached?
 - **Audit:** Write the loop as verbs, for example "dodge → aim → shoot → see the hit → collect". Every verb should have feel and feedback (see game-feel.md). If one step is dead time, cut it, shorten it, or give it a decision.
 - **Smell:** Polish is spread evenly across the game instead of concentrated on the core loop.
+- **Second-minute hook:** Readable and playable is not the same as wanting another run. Ask what the reason to keep playing is after the first 90 seconds. Loop and runner games tend to wear out about then.
 
 ### Meta loop
 - **Ask:** What changes between sessions or runs? What does the player look forward to?

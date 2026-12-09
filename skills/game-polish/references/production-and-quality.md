@@ -15,6 +15,7 @@ Use what the project already has. In a small game or a single-file prototype, a 
 - **Verify each agent's claims** the way you'd verify a review (`verification.md` §9): read the diff, re-run its measurement if it matters.
 - **Don't measure performance while other agents run.** Run perf work alone (`verification.md` §11).
 - **Run the full suite once on the merged result**, not just each branch's own run.
+- **The builder is a poor verifier.** It knows the happy path and steers toward it. Use a fresh agent for the check. If there isn't one, run the adversarial order in `verification.md` §15.
 
 ### A/B captures
 - Capture the same moment twice, before and after a change: identical seed, inputs and camera. Show them side by side as screenshots, clips or frame-time graphs. This is essential for judging subtle feel and visual changes.

@@ -1,6 +1,8 @@
 // Side-on painterly snowboarding scene. Hand-painted PNG cards on parallax layers.
 // The concept art has warm peach highlights, cool blue-violet shadows and distant
-// peaks that fade into the sky. In the game everything looks flat and washed out.
+// peaks that fade into the sky. In the game everything looks flat and washed out,
+// the far mountains hardly move when the rider is going fast, and there are thin
+// pale outlines around the trees and the penguin.
 import * as THREE from 'three';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });

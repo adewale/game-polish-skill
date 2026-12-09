@@ -115,3 +115,14 @@ test('CLI census and compare print their reports', () => {
   const cmp = execFileSync(process.execPath, [TOOL, 'compare', file, file, '--runs', '2', '--seconds', '3', '--watch', 'shake', '--mash', 'Space@4'], { encoding: 'utf8' });
   assert.match(cmp, /shake\/min: .* \(ranges overlap/);
 });
+
+test('burst records draws and sampled values on every frame', () => {
+  const g = loadGame(path.join(ROOT, 'evals/fixtures/floaty-platformer-fix/game.js'));
+  g.run(0.2);
+  const frames = g.burst(10, { sample: ['player.y', 'no_such_name'] });
+  assert.equal(frames.length, 10);
+  assert.ok(frames.every((f) => Array.isArray(f.draws) && f.draws.length > 0));
+  assert.ok(frames.every((f) => typeof f.values['player.y'] === 'number'));
+  assert.match(String(frames[0].values.no_such_name), /^error:/);
+  assert.ok(frames[9].t > frames[0].t);
+});

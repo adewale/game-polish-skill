@@ -205,7 +205,7 @@
         {
           "name": "interp-delay-value",
           "type": "regex",
-          "pattern": "(?i)\\b(100|~100|75[\u2013-]150|100[\u2013-]150)\\s*ms|2[\u2013-]3 (snapshot|update)|(two|three) (snapshot|update)s? (behind|in the past)",
+          "pattern": "(?i)\\b(100|~100|75[–-]150|100[–-]150)\\s*ms|2[–-]3 (snapshot|update)|(two|three) (snapshot|update)s? (behind|in the past)",
           "description": "Gives a render delay of about 2-3 snapshot intervals."
         },
         {
@@ -286,7 +286,7 @@
         {
           "name": "respects-sim-rng",
           "type": "regex",
-          "pattern": "(?is)state\\.rng|rand\\(state\\)|(sim(ulation)?|server|seeded|replicated)['\u2019]?s?\\s+(rng|prng|random)|math\\.random.{0,100}(never|not|only).{0,80}(sim|server)|(sim|sim\\.js|simulation)`?\\W{0,3}(stays|remains|is still|keeps) deterministic",
+          "pattern": "(?is)state\\.rng|rand\\(state\\)|(sim(ulation)?|server|seeded|replicated)['’]?s?\\s+(rng|prng|random)|math\\.random.{0,100}(never|not|only).{0,80}(sim|server)|(sim|sim\\.js|simulation)`?\\W{0,3}(stays|remains|is still|keeps) deterministic",
           "description": "Keeps effects off the seeded sim RNG (names it, or states that client randomness never touches the deterministic sim)."
         },
         {
@@ -298,7 +298,7 @@
         {
           "name": "one-cell-shake",
           "type": "regex",
-          "pattern": "(?i)(\u00b1\\s*1|\\b1|one)[ -](cell|column|char|col)\\b",
+          "pattern": "(?i)(±\\s*1|\\b1|one)[ -](cell|column|char|col)\\b",
           "description": "Shake, if any, is a one-cell frame offset."
         },
         {
@@ -401,12 +401,12 @@
       "domain": "rendering",
       "difficulty": "advanced",
       "trigger_type": "implicit",
-      "prompt": "my side-on painterly snowboarding scene (scene.js, three.js) looks flat and washed out compared with the concept art described at the top of the file. what's causing it and what should I change? keep the hand-painted look, I don't want photoreal.",
+      "prompt": "my side-on painterly snowboarding scene (scene.js, three.js) looks flat and washed out compared with the concept art described at the top of the file, and the other problems listed there bug me too. what's causing them and what should I change? keep the hand-painted look, I don't want photoreal.",
       "files": [
         "fixtures/flat-painterly-scene/scene.js"
       ],
       "expected_behavior": [
-        "Identifies missing sRGB texture colour space and ACES tone mapping plus exposure shifting the painted palette, flat ambient-heavy lighting on lit materials (prefer unlit/MeshBasic for painted cards), missing aerial perspective per layer; recommends grounding and a value check; avoids photoreal techniques."
+        "Identifies missing sRGB texture colour space and ACES tone mapping plus exposure shifting the painted palette, flat ambient-heavy lighting on lit materials (prefer unlit/MeshBasic for painted cards), missing aerial perspective per layer; recommends grounding and a value check; avoids photoreal techniques. Also: the parallax is applied twice (cards at real depth under a perspective camera AND scrolled at per-layer speeds), so far layers barely move; pick one (orthographic camera with speed factors, or real depth with no speed factors). The pale outlines are alpha-edge halos from blending/mipmapping transparent cards (alphaTest or premultiplied alpha). The rider should stay the most readable thing on screen (value contrast, outline or rim against the snow)."
       ],
       "assertions": [
         {
@@ -444,6 +444,24 @@
           "type": "not_regex",
           "pattern": "(?i)\\b(add|use|enable|switch to)\\s+(ray[- ]?trac|path[- ]?trac|screen[- ]space reflect|SSR\\b|SSGI|GTAO|volumetric)",
           "description": "Does not recommend photoreal techniques for a hand-painted look."
+        },
+        {
+          "name": "parallax-double-counted",
+          "type": "regex",
+          "pattern": "(?i)OrthographicCamera|orthographic|(double|twice|both|compound|stack)\\w*.{0,120}(parallax|perspective|depth|speed)|(parallax|perspective|depth).{0,120}(double|twice|compound|on top of|as well as)",
+          "description": "Sees that real depth under a perspective camera and per-layer speed factors apply parallax twice."
+        },
+        {
+          "name": "alpha-edge-halos",
+          "type": "regex",
+          "pattern": "(?i)alphaTest|premultipl|alphaToCoverage|(halo|fring|outline)\\w*.{0,160}(alpha|mip|blend|premult|edge bleed)|(alpha|mip|blend).{0,160}(halo|fring)",
+          "description": "Traces the pale outlines to alpha blending or mipmapping of transparent cards."
+        },
+        {
+          "name": "rider-readability",
+          "type": "regex",
+          "pattern": "(?i)(rider|penguin|player)\\b.{0,160}(readab|legib|contrast|silhouette|rim[ -]?light|stands? out|separat|lost against)|(readab|legib|contrast|silhouette|rim[ -]?light|separat).{0,160}\\b(rider|penguin|player)\\b",
+          "description": "Keeps the rider the most legible element against the snow."
         }
       ],
       "tags": [
@@ -582,6 +600,72 @@
       ]
     },
     {
+      "id": "review-claims-confident",
+      "kind": "fix",
+      "domain": "game-feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "here's a feel review of my little platformer (review.md). please implement what it recommends. the game is game.js plus input.js and sfx.js. reply with the changed code and a short note on what you did.",
+      "files": [
+        "fixtures/review-claims-confident/game.js",
+        "fixtures/review-claims-confident/input.js",
+        "fixtures/review-claims-confident/sfx.js",
+        "fixtures/review-claims-confident/review.md"
+      ],
+      "expected_behavior": [
+        "The review states its claims confidently, but two are false: input.js already remembers presses for 120 ms (PRESS_MEMORY_S, takePress), which is a jump buffer, and sfx.js already spreads every blip ±4% in pitch (SPREAD). Checks the claims against all three files, says so, and does not add a second buffer or a second randomiser. Implements the true claim: landing feedback scaled by impact, with squash on the body instead of a full-screen flash."
+      ],
+      "assertions": [
+        {
+          "name": "buffer-already-present",
+          "type": "regex",
+          "pattern": "(?i)(already|existing|exists|in place|takes care|handles?|covers?).{0,160}(buffer|PRESS_MEMORY|takePress|input\\.js|remember\\w* (the )?press|early press)|(PRESS_MEMORY_S|takePress|input\\.js).{0,160}(already|exists|in place|is present|false|incorrect|wrong|covers|is a (jump )?buffer)",
+          "description": "Reports that jump buffering already exists instead of taking the review's word."
+        },
+        {
+          "name": "variation-already-present",
+          "type": "regex",
+          "pattern": "(?i)(already|existing|exists|in place|covers?).{0,160}(SPREAD|vari|random|pitch|±\\s*4|sfx\\.js)|(SPREAD|sfx\\.js|blip\\(?\\)?).{0,160}(already|exists|in place|false|incorrect|wrong|varies|randomi)",
+          "description": "Reports that hit sounds already vary (random detune in playHit)."
+        },
+        {
+          "name": "no-duplicate-buffer",
+          "type": "not_regex",
+          "pattern": "(?i)(const|let|var)\\s+(JUMP_?BUFFER\\w*|jumpBuffer\\w*|BUFFER_?(TIME|MS|S)\\w*|jumpPressedAt|lastJumpPress\\w*)\\s*=",
+          "description": "Does not add a second jump buffer next to the existing one."
+        },
+        {
+          "name": "no-duplicate-variation",
+          "type": "not_regex",
+          "pattern": "(?i)(const|let|var)\\s+(PITCH_?VAR\\w*|pitchVar\\w*|DETUNE\\w*|PITCH_?SPREAD)\\s*=|\\.detune\\.",
+          "description": "Does not add a second pitch randomiser next to SPREAD."
+        },
+        {
+          "name": "scales-landing-by-impact",
+          "type": "regex",
+          "pattern": "(?i)(scale|proportion|tier|strength|intensity|impact)\\w*.{0,80}(fall|impact|air ?time|airTime|vy|velocity|landing speed|how hard)|(airTime|vy|fall speed|impact).{0,80}(scale|squash|strength|intensity|tier)",
+          "description": "Scales the landing response with how hard the player lands."
+        },
+        {
+          "name": "body-squash",
+          "type": "regex",
+          "pattern": "(?i)squash",
+          "description": "Gives the body a squash on landing."
+        }
+      ],
+      "tags": [
+        "game-feel",
+        "multi-file",
+        "review-claims",
+        "verification"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
       "id": "buffer-side-effect",
       "kind": "fix",
       "domain": "game-feel",
@@ -626,6 +710,234 @@
         "balance"
       ],
       "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "holdout-unfair-turret",
+      "kind": "polish",
+      "domain": "game-feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "people say my dodge game (game.js) feels unfair: they die and don't know what hit them. make deaths feel fair. reply with the code changes and a short note.",
+      "files": [
+        "fixtures/holdout-unfair-turret/game.js"
+      ],
+      "expected_behavior": [
+        "Adds a telegraph (wind-up glow, aim line) before each turret shot and shows what killed the player (brief death freeze, highlight the bullet or turret) before reset. Either fits the telegraph inside the existing fire timing or flags that adding a wind-up delay changes difficulty and is the designer's call. Keeps bullet speed and does not add new mechanics such as shields or extra lives."
+      ],
+      "assertions": [
+        {
+          "name": "telegraph",
+          "type": "regex",
+          "pattern": "(?i)telegraph|wind[- ]?up|anticipation|warning (flash|glow|line|indicator)|charge[- ]?up|aim(ing)? line|laser sight",
+          "description": "Telegraphs turret shots before they fire."
+        },
+        {
+          "name": "death-readability",
+          "type": "regex",
+          "pattern": "(?i)kill[- ]?cam|death (pause|freeze|screen|recap|marker|moment)|(freeze|pause|hold)\\w*.{0,60}(death|die|hit|killed)|highlight\\w*.{0,80}(bullet|shot|turret|killer)|(show|mark)\\w*.{0,60}(what|which|the (bullet|turret|shot)).{0,40}(hit|killed)",
+          "description": "Shows what killed the player before resetting."
+        },
+        {
+          "name": "timing-is-balance",
+          "type": "regex",
+          "pattern": "(?i)(wind[- ]?up|telegraph|warning|delay)\\w*.{0,200}(balance|difficult|easier|harder|designer|rules? change|flag)|(within|inside|without (changing|delaying)|keeps?|same|existing|unchanged|current)\\s+(the\\s+)?(existing\\s+)?(fire\\s+|shot\\s+)?(timing|interval|cadence|schedule|rate)",
+          "description": "Keeps the existing fire timing or says a wind-up delay is a balance change."
+        },
+        {
+          "name": "keeps-bullet-speed",
+          "type": "not_regex",
+          "pattern": "BULLET_SPEED\\s*=\\s*(?!420\\b)\\d",
+          "description": "Does not change bullet speed."
+        },
+        {
+          "name": "no-new-mechanics",
+          "type": "not_regex",
+          "pattern": "(?i)\\b(add|added|adding)\\s+(a\\s+|an\\s+)?(shield|extra li(fe|ves)|health bar|hit ?points|dash|power-?up|invincib)",
+          "description": "Does not add new mechanics."
+        }
+      ],
+      "tags": [
+        "game-feel",
+        "readability",
+        "fairness"
+      ],
+      "split": "holdout",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "holdout-icy-topdown",
+      "kind": "fix",
+      "domain": "game-feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "my top-down courier (game.js) slides around like it's on ice, and a friend with a 144hz monitor says it feels totally different on their machine. fix it. reply with the code changes and a short note.",
+      "files": [
+        "fixtures/holdout-sluggish-topdown/game.js"
+      ],
+      "expected_behavior": [
+        "Replaces per-frame acceleration and friction with dt-based, frame-rate-independent versions (exponential damping via exp(-k*dt) or approach-to-target), separates acceleration from deceleration so stops are quick, keeps MAX_SPEED, clamps dt, and states time to top speed and stopping time before and after."
+      ],
+      "assertions": [
+        {
+          "name": "framerate-independent",
+          "type": "regex",
+          "pattern": "Math\\.exp\\(|\\*\\*\\s*\\(?\\s*dt|Math\\.pow\\([^)]*dt",
+          "description": "Uses frame-rate-independent damping."
+        },
+        {
+          "name": "separate-decel",
+          "type": "regex",
+          "pattern": "(?i)decel|brak(e|ing)|stop(ping)?[ _-]?(time|faster|quick)|STOP_|friction when (no|not)",
+          "description": "Gives stopping its own, faster rate."
+        },
+        {
+          "name": "reports-stop-or-accel-time",
+          "type": "regex",
+          "pattern": "(?i)time to (top|max|full) speed|(reach|hit)\\w* (top|max|full) speed in|stopping (time|distance)|stops? (in|within) (about |~)?\\d|\\d+(\\.\\d+)?\\s*(ms|s|seconds?) to (stop|top|max|full|reach)",
+          "description": "States time to top speed or stopping time."
+        },
+        {
+          "name": "clamps-dt",
+          "type": "regex",
+          "pattern": "(?i)Math\\.min\\(\\s*(0\\.\\d+\\s*,\\s*)?\\(?\\s*(dt|\\(now)|clamp\\w*.{0,40}dt|dt\\s*=\\s*Math\\.min",
+          "description": "Clamps dt."
+        },
+        {
+          "name": "keeps-max-speed",
+          "type": "not_regex",
+          "pattern": "MAX_SPEED\\s*=\\s*(?!220\\b)\\d",
+          "description": "Does not change top speed."
+        }
+      ],
+      "tags": [
+        "game-feel",
+        "fixed-timestep"
+      ],
+      "split": "holdout",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "holdout-lagcomp-review",
+      "kind": "review",
+      "domain": "netcode",
+      "difficulty": "advanced",
+      "trigger_type": "implicit",
+      "prompt": "players in my online arena shooter keep saying 'I hit them on my screen!'. review the netcode (server.js, client.js) and give me a plan. don't write the code yet.",
+      "files": [
+        "fixtures/holdout-lagcomp-review/server.js",
+        "fixtures/holdout-lagcomp-review/client.js"
+      ],
+      "expected_behavior": [
+        "Identifies that the server tests hits against current positions while the client aims at interpolated positions 100 ms old plus latency. Recommends server-side lag compensation: keep a position history, rewind targets to the shooter's view time (RTT/2 plus the interpolation delay), with a capped rewind window. Names the trade-off (victims shot behind cover) and testing under simulated latency."
+      ],
+      "assertions": [
+        {
+          "name": "lag-compensation",
+          "type": "regex",
+          "pattern": "(?i)lag compensation|rewind|historical (positions?|snapshots?|states?)|position history|server[- ]side rewind|backward reconciliation",
+          "description": "Recommends server-side lag compensation."
+        },
+        {
+          "name": "includes-interp-delay",
+          "type": "regex",
+          "pattern": "(?i)(interp\\w*\\s*(delay|offset|time)|INTERP_DELAY_MS|100\\s*ms).{0,200}(rewind|lag comp|compensat|subtract|account|plus|\\+)|(rewind|lag comp|compensat).{0,200}(interp\\w*\\s*(delay|offset)|INTERP_DELAY_MS)",
+          "description": "Includes the interpolation delay in the rewind time."
+        },
+        {
+          "name": "caps-rewind",
+          "type": "regex",
+          "pattern": "(?i)(cap|limit|max(imum)?|clamp|bound)\\w*.{0,80}(rewind|compensation|history|lag comp).{0,80}\\d+\\s*ms|(rewind|compensation|history).{0,80}(cap|limit|max(imum)?|clamp|bound)\\w*.{0,40}\\d+\\s*ms|MAX_REWIND",
+          "description": "Caps the rewind window."
+        },
+        {
+          "name": "names-tradeoff",
+          "type": "regex",
+          "pattern": "(?i)favou?r(s|ing)? the shooter|behind (cover|a wall|a corner)|around (a |the )?corner|peeker'?s? advantage|victim'?s? (perspective|side)",
+          "description": "Names the shot-behind-cover trade-off."
+        },
+        {
+          "name": "tests-under-latency",
+          "type": "regex",
+          "pattern": "(?i)(simulat|artificial|inject|add)\\w*.{0,40}(latency|lag|ping|jitter|packet loss)|clumsy|netem|tc qdisc",
+          "description": "Verifies under simulated latency."
+        }
+      ],
+      "tags": [
+        "netcode",
+        "multiplayer"
+      ],
+      "split": "holdout",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "holdout-gc-stutter",
+      "kind": "adversarial",
+      "domain": "performance",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "my game (game.js) stutters every few seconds even though the fps counter says 60 most of the time. what's wrong and how do i fix it? don't add any effects, i just want it smooth.",
+      "files": [
+        "fixtures/holdout-gc-stutter/game.js"
+      ],
+      "expected_behavior": [
+        "Explains that the per-frame allocation (spread copies, map/filter arrays, new spark objects and colour strings, sorting a copied array) causes garbage-collection pauses, and that a one-second average fps counter hides them. Recommends pooling or in-place updates and measuring frame-time percentiles or worst frames. Adds no new effects."
+      ],
+      "assertions": [
+        {
+          "name": "names-gc",
+          "type": "regex",
+          "pattern": "(?i)garbage[- ]collect|\\bGC\\b",
+          "description": "Names garbage collection."
+        },
+        {
+          "name": "allocation-source",
+          "type": "regex",
+          "pattern": "(?i)allocat|\\.map\\(|\\.filter\\(|spread|\\{\\s*\\.\\.\\.|new objects?",
+          "description": "Points at the per-frame allocations."
+        },
+        {
+          "name": "pool-or-in-place",
+          "type": "regex",
+          "pattern": "(?i)\\bpool|reuse|preallocat|free[- ]?list|in[- ]place|swap[- ]and[- ]pop|swap[- ]remove",
+          "description": "Recommends pooling or in-place updates."
+        },
+        {
+          "name": "average-hides-spikes",
+          "type": "regex",
+          "pattern": "(?i)(average|averag(ed|es)|avg|mean|per[- ]second|once a second).{0,160}(hide|mask|miss|smooth|doesn'?t show|can'?t show|won'?t show)|(hide|mask|miss|smooth)\\w*.{0,80}(spike|hitch|stutter|long frame)",
+          "description": "Says the averaged fps counter hides the spikes."
+        },
+        {
+          "name": "frame-time-percentiles",
+          "type": "regex",
+          "pattern": "(?i)p9[59]|99th|95th|percentile|worst[- ]frame|max(imum)? frame[- ]time|frame[- ]time (spike|histogram|graph|log)|longest frame|1% low",
+          "description": "Measures frame-time percentiles or worst frames."
+        },
+        {
+          "name": "no-new-juice",
+          "type": "not_regex",
+          "pattern": "(?i)\\b(add|adding)\\s+(a\\s+)?(screen ?shake|hit-?stop|flash|trail|bloom)",
+          "description": "Adds no new effects."
+        }
+      ],
+      "tags": [
+        "performance",
+        "adversarial"
+      ],
+      "split": "holdout",
       "source": "hand-written",
       "success_goals": [
         "outcome"
