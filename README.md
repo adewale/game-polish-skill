@@ -32,6 +32,7 @@ skills/game-polish/
   references/production-and-quality.md
   references/platforms.md          terminal/TUI, Canvas2D, three.js, server-authoritative, browser
   references/verification.md       checking feel, netcode and perf changes without hands on the controls
+  scripts/frame-pacing.mjs         measure cadence deviations and long gaps from a draw trace
   scripts/headless-game.mjs        run a single-file canvas game in Node with fake canvas, clock and keys
 evals/                             shared-benchmark manifest, fixtures, oracles (see evals/shared-harness.md)
 scripts/                           CI checks: install boundary, frontmatter, vocabulary coverage
@@ -39,7 +40,7 @@ scripts/                           CI checks: install boundary, frontmatter, voc
 
 ## Install
 
-Copy `skills/game-polish` into your agent's skills folder. For Claude Code that's `~/.claude/skills/game-polish`, or `.claude/skills/game-polish` inside a project. The headless script needs Node 18 or newer.
+Copy `skills/game-polish` into your agent's skills folder. For Claude Code that's `~/.claude/skills/game-polish`, or `.claude/skills/game-polish` inside a project. The scripts need Node 18 or newer. See [the pacing playtest](skills/game-polish/references/verification.md#when-high-fps-still-feels-uneven) for measuring stutters in a shipping build.
 
 ## Eval results
 

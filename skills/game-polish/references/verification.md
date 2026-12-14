@@ -142,6 +142,21 @@ Put the client and server logic in one process with a fake network between them,
 - **For three.js**, read `renderer.info.render.calls`, `.triangles` and `renderer.info.programs.length`. These are stable across machines, which frame times are not.
 - **For allocation**, the DevTools allocation timeline during steady play should be nearly flat. In Node, compare `process.memoryUsage().heapUsed` across many ticks as a rough check.
 
+### When high fps still feels uneven
+
+1. Reproduce the complaint in the shipping build with real time and normal input. Record startup separately, ordinary play, repeated actions, a scene transition and a stretch long enough for quality recovery or heat to matter. Match route, seed, viewport, pixel density and audio. Repeat in alternating order on an idle machine (§11). Separate throttled runs from native ones. Reserve fake clocks for correctness checks.
+2. Count callback opportunities, simulation ticks and main-view draws separately. Timestamp one draw per new picture. A callback can produce zero draws or many passes. Use actual presentation timestamps if available and label the source. A headless draw trace cannot establish display smoothness or input-to-photon latency.
+3. For each stable target, report the percentage and count of intervals outside a declared tolerance on either side. Choose a tolerance smaller than a refresh period. Use the intended interval, or the planned sequence for uneven display divisors. A median can hide a sustained slowdown. Keep a separate count and timestamps for gaps over a common absolute threshold. Compare equal durations or gaps per minute. Include the gaps across rate changes in the whole-run totals.
+4. Compare how fast a tap reaches the simulation and the next visible response. Check short inputs, landmarks reached at equal elapsed times, cue timing and paired screenshots. Ask the player which mode feels better. Report surviving hitches and tradeoffs even when one metric improves.
+
+**Example.** In two Pengslide runs through the first border, P99 was 33.4 ms in both. After startup, 199 of 7,169 draw intervals in the faster run and 6 of 3,687 in the paced run differed from their respective medians by more than 4 ms. Both had an 83.4 ms worst gap. A separate CPU-throttled jumping test got more regular but recorded more gaps above 50.2 ms. These are observations from one machine. Use an explicit target for new tests.
+
+**Tool.** From the skill directory, pass one segment of consecutive draw intervals in milliseconds to the offline analyser. Set the target, tolerance and gap threshold for the game. Collect the trace outside the tool, keep stalls and split at known pauses. It reports elapsed time at the end of each long interval.
+
+```sh
+echo '[33.3,33.4,16.7,50,83.4]' | node scripts/frame-pacing.mjs 33.33 4 50.2
+```
+
 ## 9. Re-checking a claim before you build on it
 
 A review, a bug report, or your own earlier note is a hypothesis, not a fact. Reviews read code. Code has helpers that a quick read misses, and a small sample can show a pattern that isn't there.

@@ -2,6 +2,11 @@
 
 All notable changes to the game-polish skill are documented in this file.
 
+## Unreleased
+
+- Added guidance on sustainable frame pacing, separate input and audio clocks, quality recovery and preserving visual detail. Included a release playtest and a draw-interval analyser.
+- Added a tune case for a game whose draws stutter despite a high callback rate. The faster and steadier modes have identical P99 and different long-stall counts.
+
 ## [0.3.0] - 2026-12-09
 
 Lessons from three sources: Wharton Generative AI Labs' `gamedev-skillset` repository (its retros on 13 AI-built games), the `awesome-gamedev-agent-skills` pack on skills.sh, and Simon Willison's game-design posts (Battle Drones, the Raccoon Heist games, Tuning Canabalt).

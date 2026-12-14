@@ -225,6 +225,7 @@ For a large pass, split by area (one subsystem or set of files per agent, each i
 | "I hit them on my screen!" | `multiplayer` §1: lag compensation/rewind, authoritative server, tick rate |
 | "Desync", "it broke when two people…" | `multiplayer` §3: race conditions, idempotency, atomicity. §4: determinism. §5: invariants |
 | "Plays differently on a fast monitor", "speeds up when the frame rate drops" | `multiplayer` §4: fixed timestep. `game-feel` §4: the damping anti-pattern |
+| "High fps but still jerky", "I'd take a steady lower frame rate" | `performance` §1 and §6, `verification` §8. Trace actual draws, test a sustainable cadence and check the cost in latency and detail |
 | "Stutters", "hitches", "fans spin up" | `performance` §1: frame pacing, percentile frame times, hitches. §5: shader precompilation. §6: allocation-free frames |
 | "Low fps", "slow on my laptop or phone" | `performance` §2 to find the bottleneck, then §3 or §4 |
 | "Looks flat or cheap" | `rendering` §9 checklist first, then the sections it points to. `fun-and-motivation` §5: ambient life |
@@ -247,6 +248,7 @@ Translate the technique to the medium; don't drop it. Details and traps are in `
 
 ## Principles
 
+- **Protect continuity.** Frame rate, resolution and rendering complexity serve the player's experience. When motion stutters, compare the spacing of actual draws, the longest stalls and input response. Try a steadier rate if it fits the game. Keep the simulation and score on their own clocks.
 - **Layer the feedback.** An important action should land on three or more channels (visual, audio, camera, haptic) within about 100 ms.
 - **Scale the response to the event.** If everything shakes, nothing does. Feedback intensity should follow the importance of the event.
 - **Readability beats spectacle** at gameplay-critical moments. Effects must not hide threats or the player's avatar.

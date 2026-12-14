@@ -27,10 +27,18 @@ Start with §1 and §2 to find out what kind of problem it is, then read only th
 - **Causes:** Variable sim work, GC, `setTimeout`-based loops (use `requestAnimationFrame`), vsync misses, and mixing a 30 Hz sim with 60 Hz rendering without interpolation.
 - **Build:** Use `requestAnimationFrame`. Interpolate rendering between fixed sim steps. Avoid work bursts.
 
+**When the player prefers consistency.** First profile the expensive frames. Remove redundant work, cache static layers, cull invisible detail and spread uploads across frames. Compare matched captures of the most distinctive materials, silhouettes and action cues before cutting detail. A cap alone leaves a blocking load in place.
+
+If the fast mode still misses deadlines, compare it with a rate the device can sustain. On a fixed 60 Hz display, 30 fps gets two refreshes per picture and 20 gets three. A 40 fps target there alternates one and two refreshes on a fixed 60 Hz screen. Choose for the actual display and genre. A lower rate can delay visible feedback, especially in a timing game. Keep a way to compare the modes.
+
+- **Gate only the draw.** Consume input, advance fixed ticks and service audio even when reusing the previous picture. Interpolate at draw time. Check taps shorter than a draw interval, one-shot cues, jump timing and distance travelled against wall time.
+- **After a miss**, resume on the next suitable display beat. Avoid a burst of catch-up draws. A landing can snap the pose on the next scheduled draw. A cleared canvas, pause overlay or resume can need an immediate repaint. Reset timing history across suspension.
+- **Verify both tails.** Very short intervals after a hitch can also feel uneven. P99 gives one cutoff and says little about how often the rhythm breaks. Count deviations on both sides of the target and record long gaps separately (`verification.md` §8).
+
 ### Percentile frame times (p99 / 1% lows)
-- Report p50, p95, p99 and max frame time, not just average fps. A good target is p99 < 1.5× the budget. "1% lows" is the same idea expressed as fps.
+- Report p50, p95, p99 and max frame time alongside average fps. A starting target is p99 < 1.5× the budget. Name the interval you measured. A percentile and the average of the slowest 1% answer different questions.
 - Measure the work per frame in milliseconds. `requestAnimationFrame` is capped at the display rate, so fps hides both headroom and near misses.
-- **Build:** In dev, record frame deltas into a ring buffer and dump the percentiles. In CI, run a scripted scene in headless Chromium and record the percentiles as a regression gate, accepting some noise.
+- **Build:** Use a preallocated ring buffer for draw timestamps and work durations. Summarise them after the run. Use the same instrumentation on both builds. In CI compare like-for-like traces and stable work counts. Confirm visible smoothness on the target device.
 
 ### Hitches / stutter
 - One-off spikes. Usual suspects:
@@ -146,4 +154,6 @@ Start with §1 and §2 to find out what kind of problem it is, then read only th
 - **Test:** A DevTools allocation timeline during steady gameplay should be flat-ish.
 
 ### Dynamic resolution / upscaling
-- Lower the render scale when frame time exceeds budget, and restore it when there is headroom (with hysteresis). Upscale with bilinear filtering, or FSR or TAAU in engines.
+- **Use hysteresis.** Change one setting at a time. For example, step down after two seconds of frequent misses, try one step up after ten quiet seconds and lengthen the wait if the attempt fails. Ignore isolated stalls. Log changes in render scale, effects and cadence to spot oscillation.
+- Judge pressure against the **active** target. A planned 33 ms interval at 30 fps is healthy. Track work time separately to tell whether there is room to recover. Reset the measurement window on a target change.
+- If fill cost dominates, try lowering the scene's render scale. Keep UI and prints sharp. Check the result during movement and transitions. Upscale with bilinear filtering, or FSR or TAAU in engines.

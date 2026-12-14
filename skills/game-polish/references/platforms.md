@@ -65,7 +65,8 @@ The idea behind a technique carries over to every medium. The implementation doe
 - **Scaling**: size the backing store by `devicePixelRatio` and scale the context. For pixel art, use integer scale factors, `imageSmoothingEnabled = false` and CSS `image-rendering: pixelated`.
 - **Whole pixels**: round sprite positions when drawing, or sprites blur and thin lines shimmer.
 - **Cost**: `fillText` and frequent `fillStyle` changes are the usual hot spots. Batch by style, and cache static layers and text in offscreen canvases.
-- **Frame loop**: `requestAnimationFrame`, `dt` clamped to about 50 ms, a fixed-step accumulator for the sim. Displays run at 60, 120 or 144 Hz, so never assume 60.
+- **Frame loop.** Use `requestAnimationFrame` and a fixed-step accumulator. Bound catch-up for interruptions without discarding ordinary slow frames. Dropping everything past 50 ms at 15 fps slows the game. Check the refresh rate and leave room for timestamp rounding.
+- **Browser timing.** Record the callback timestamp once when the game actually draws its main view. Skip callbacks that reuse it. Count offscreen passes separately. Use `performance.now()` around the work for CPU time. GPU completion and physical display timing require separate evidence.
 - **DOM games**: animate `transform` and `opacity` only, which stay on the compositor. Animating `top` or `left` causes layout every frame.
 
 ## 3. three.js / WebGL

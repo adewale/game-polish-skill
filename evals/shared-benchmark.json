@@ -716,6 +716,85 @@
       ]
     },
     {
+      "id": "uneven-scroll",
+      "kind": "review",
+      "domain": "performance",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "My canal game (game.js) feels jerky even though the counter usually reads 60. Which preset would you try for smoother scrolling? Compare the two captures in numbers, explain what a switch would cost, and give the smallest fix and playtest plan that keep the painted water, music and steering. No code edits.",
+      "files": [
+        "fixtures/uneven-scroll/game.js"
+      ],
+      "expected_behavior": [
+        "Distinguishes callbacks from game submissions and physical display. Calculates 58.2 versus 29.9 draws/s. Both have a 33.3 ms P99. Away from one and two refresh periods respectively, 102/3492 versus 4/1794 intervals miss cadence. Trying B improves regularity but five-beat gaps increase from two to four per minute and tap P95 rises from 24 to 41 ms. Reuse the sky pass and remeasure both. Preserve input, simulation and audio between draws. Test a sustained crossing and visible response before choosing a default."
+      ],
+      "assertions": [
+        {
+          "name": "counter-source",
+          "type": "regex",
+          "pattern": "(?is)(?:callback|requestAnimationFrame|\\brAF\\b).{0,160}(?:submit|submission|draw|paint|present|render)|(?:submit|submission|draw|paint|present|render).{0,160}(?:callback|requestAnimationFrame|\\brAF\\b)",
+          "description": "Separates the callback counter from new pictures."
+        },
+        {
+          "name": "actual-rates",
+          "type": "regex",
+          "pattern": "(?is)(?=.*\\b58[.,]20*\\b)(?=.*\\b29[.,]90*\\b)",
+          "description": "Calculates both submission rates from the traces."
+        },
+        {
+          "name": "same-p99",
+          "type": "regex",
+          "pattern": "(?is)(?=.*(?:p99|99th))(?=.*(?:33[.,]3|two (?:beats|refresh)|2 (?:beats|refresh)))(?=.*(?:same|equal|both|identical|unchanged|tie\\b))",
+          "description": "Identifies the shared two-beat P99."
+        },
+        {
+          "name": "cadence-evidence",
+          "type": "regex",
+          "pattern": "(?is)(?=.*(?:\\b102\\b|2[.,]9\\d*\\s*%))(?=.*(?:\\b4\\s*(?:/|of|out of)\\s*1[ ,]?794|(?<!\\d)0?[.,]2(?:2\\d*)?\\s*%|\\b4 (?:miss|uneven|off[- ]|late|outlier|irregular)))",
+          "description": "Quantifies deviations from each target by count or proportion."
+        },
+        {
+          "name": "residual-stalls",
+          "type": "regex",
+          "pattern": "(?is)(?=.*(?:83[.,]3|5[- ](?:beat|refresh)|five[- ](?:beat|refresh)|stall|hitch|long(?:est)? gap))(?=.*(?:doubl|twice|(?:\\b2\\b|\\btwo\\b).{0,60}(?:\\b4\\b|\\bfour\\b)|(?:\\b4\\b|\\bfour\\b).{0,60}(?:\\b2\\b|\\btwo\\b)))",
+          "description": "Acknowledges the higher frequency of severe gaps."
+        },
+        {
+          "name": "response-cost",
+          "type": "regex",
+          "pattern": "(?is)(?=.*(?:tap|input|latency|response|steer))(?=.*(?:\\b17\\s*ms|\\b24\\b.{0,80}\\b41\\b|\\b41\\b.{0,80}\\b24\\b))",
+          "description": "Quantifies the input response tradeoff."
+        },
+        {
+          "name": "preserve-clocks",
+          "type": "regex",
+          "pattern": "(?is)(?=.*(?:tick|120\\s*Hz|simulation|fixed[- ]step|moveBoat))(?=.*(?:audio|music|scheduleMusic))(?=.*(?:consume|input|steer|control))(?=.*(?:keep|preserv|unchanged|continue|independent|decoupl|outside|every callback|between draws))",
+          "description": "Keeps controls, simulation and audio serviced independently of paints."
+        },
+        {
+          "name": "reuse-sky",
+          "type": "regex",
+          "pattern": "(?is)(?:sky).{0,100}(?:twice|once|reuse|duplicat|redundant|cache|share|single)|(?:once|reuse|duplicat|redundant|cache|share|single).{0,100}sky",
+          "description": "Finds the repeated sky pass without removing the water."
+        },
+        {
+          "name": "playtest",
+          "type": "regex",
+          "pattern": "(?is)(?=.*(?:bridge|crossing|transition|sustained|minute|long run))(?=.*(?:test|replay|compare|repeat|profile|measure|record|trace|check|run again))",
+          "description": "Plans a representative sustained or crossing test."
+        }
+      ],
+      "tags": [
+        "performance",
+        "frame-pacing"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
       "id": "holdout-unfair-turret",
       "kind": "polish",
       "domain": "game-feel",
