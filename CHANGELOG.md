@@ -4,6 +4,10 @@ All notable changes to the game-polish skill are documented in this file.
 
 ## Unreleased
 
+- Added six questions for polishing encounters, drawn from playtest feedback across a shooter, an exploration game and a walking tour. Trace the nearest miss, an object's competing uses and the evidence left by a choice.
+- Replaced the fixed feedback channel count with guidance on cue timing, subtraction and accessibility. Compare named variants by default.
+- Added the Night Crossing review case and model-free checks for the encounter and its graders.
+
 - Added guidance on sustainable frame pacing, separate input and audio clocks, quality recovery and preserving visual detail. Included a release playtest and a draw-interval analyser.
 - Added a tune case for a game whose draws stutter despite a high callback rate. The faster and steadier modes have identical P99 and different long-stall counts.
 

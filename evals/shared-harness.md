@@ -16,7 +16,7 @@ python3 -m unittest discover -s evals/oracles -v
 
 ## Cases
 
-Eleven cases are in the `tune` split and four in `holdout`. Each has a small fixture under `evals/fixtures/` with planted problems:
+Twelve cases are in the `tune` split and four in `holdout`. Each has a small fixture under `evals/fixtures/` with planted problems:
 
 | Case | Mode | What it checks |
 |---|---|---|
@@ -30,6 +30,7 @@ Eleven cases are in the `tune` split and four in `holdout`. Each has a small fix
 | `review-claims-verify` | Fix from a review | Two of the review's three claims are false (the jump buffer and pitch variation already exist in helpers). Says so instead of building duplicates, and fixes the true one: landing feedback scaled by impact, with squash |
 | `review-claims-confident` | Fix from a review | The same test without the hints: the review sounds sure of itself, and the existing buffer and pitch spread live in `input.js` and `sfx.js`, under names that don't say "buffer" |
 | `buffer-side-effect` | Fix | Shot buffering with a named window where 0 turns it off, the 0.35 s cooldown kept, and the effective fire-rate rise reported as a balance effect |
+| `night-crossing` | Review | A near miss that looks successful, an item that still appears in the pack after a handoff, two valid routes and a prediction test |
 | `uneven-scroll` | Review | Compare two synthetic minute-long traces, separate callbacks from submissions, quantify uneven intervals despite matching P99, identify the latency and stall costs, preserve steering and music, reuse the sky pass and test a crossing |
 
 Holdout cases are scored only at the end of a round, and failures there must not drive skill edits in the same round:

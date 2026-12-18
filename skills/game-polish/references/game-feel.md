@@ -174,9 +174,9 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 - **Test:** Trauma stays in [0, 1] and decreases monotonically without new events. The world state is unchanged by the shake.
 
 ### Feedback layering (sound + visual + haptic)
-- **What:** Every meaningful action is confirmed on several channels at once: sprite flash, particles, sound, camera, rumble, UI number pop.
+- **What:** Use complementary channels to make the same event legible. A quiet action can land with one unmistakable change.
 - **Build:** Make a central `onEvent(type)` that fans out to the presentation systems. That one place makes it easy to audit coverage. Build an "event × channel" table and fill the gaps for important events.
-- **Rule of thumb:** Core-loop events such as shoot, hit, collect and die each get at least 3 channels, within about 100 ms of the event.
+- **Rule of thumb:** Aim to acknowledge an accepted action within about 100 ms. Separate effort, commitment and consequence when they happen at different times. A bow bends while aiming, the string snaps on release, the target rings only on impact. Give critical information a second readable channel. At full speed, remove any flourish that masks the next decision.
 - **Find:** Event bus names, `playSound|emit|spawnParticles`
 
 - **Fire bundles, not effects.** Give each event a tier (small, medium, large) and fire that tier's whole bundle from one `feedback(tier, pos)` call, so the game stays in proportion when someone adds an effect later.

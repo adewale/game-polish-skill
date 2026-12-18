@@ -17,12 +17,17 @@ The vocabulary comes from [Ziwen Xu's game dev term list](https://x.com/ziwenxu_
    - Rule and balance changes (new mechanics, retuned cooldowns) get proposed, not imposed.
 6. **Implements well.** Techniques are named in code, tuning lives in data, effects stay cosmetic, and each change comes with tests and a playtest checklist.
 
+### When the parts work but the game still feels flat
+
+[Polishing an encounter](skills/game-polish/references/encounters.md) gives six questions to try in a playable build. For example, compare doing nothing, a deliberate move, the closest miss and the same move in different circumstances. Does the player know who has the object, what it costs to use and what will change further down the road? The skill separates feedback fixes from proposed changes to the rules.
+
 ## Layout
 
 ```
 skills/game-polish/
   SKILL.md                         workflow, symptom index, scoping rules
   references/game-feel.md          input forgiveness, movement curves, impact, camera, animation, aim, telegraphing
+  references/encounters.md         competing uses, handoffs, world, journey and subtraction
   references/fun-and-motivation.md loops, systems, motivation, communication, world
   references/responsiveness-and-interface.md
   references/multiplayer-and-correctness.md  netcode models, transport, concurrency, determinism, verification

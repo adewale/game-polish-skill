@@ -795,6 +795,68 @@
       ]
     },
     {
+      "id": "night-crossing",
+      "kind": "review",
+      "domain": "game-feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "In my mountain game (game.js) people say the rescue looked complete and then the wrong party reached camp. The two routes also feel arbitrary. Review the encounter, explain the smallest fixes and give me a concrete comparison to play. Leave the rules and controls as they are. No code edits.",
+      "files": [
+        "fixtures/night-crossing/game.js"
+      ],
+      "expected_behavior": [
+        "Diagnoses premature success at 33 through 35 held updates and the unchanged pack after the rope changes hands. Uses ownership to show actual rescue and possession, keeps 36 ticks and both choices, shows where the rope goes. Compares holding through 35 and 36 with a voluntary refusal, the resulting route and arrivals. Tests what a player can predict."
+      ],
+      "assertions": [
+        {
+          "name": "boundary",
+          "type": "regex",
+          "pattern": "(?is)(?=.*\\b33\\b)(?=.*\\b35\\b)(?=.*\\b36\\b)(?=.*(?:round|six|6 loops|loops\\s*={1,3}\\s*6))",
+          "description": "Finds the entire interval where progress can claim success early."
+        },
+        {
+          "name": "commitment",
+          "type": "regex",
+          "pattern": "(?is)(?:safe|rescue|drawClimber)[^.;\\n]{0,65}(?:owner(?:ship)?\\b[\\s=\\x60'\":]*(?:(?:is|to)\\s+)?(?:the )?climber|climber (?:has|holds|owns|gets)|rope (?:is )?(?:with|to) (?:the )?climber)|(?:owner\\b[\\s=\\x60'\":]*(?:is )?(?:the )?climber|climber (?:has|holds|owns|gets) the rope)[^.;\\n]{0,55}(?:safe|rescue)",
+          "description": "Bases the visible rescue on who actually has the rope."
+        },
+        {
+          "name": "possession",
+          "type": "regex",
+          "pattern": "(?is)(?:pack|inventory)[^,.;\\n]{0,95}(?:party|always|hard.?cod|true|empty|hide)|(?:party|always|hard.?cod|hide)[^,.;\\n]{0,64}(?:pack|inventory)",
+          "description": "Notices the contradictory inventory or specifies how to correct it."
+        },
+        {
+          "name": "contrast",
+          "type": "regex",
+          "pattern": "(?is)(?=.*(?:replay|playtest|run|compare|test|hold|try))(?=.*\\b35\\b.{0,200}\\b36\\b|.*\\b36\\b.{0,200}\\b35\\b)(?=.*(?:declin|refus|walk away|leave early|without (?:holding|tying|help)|no (?:input|tie|rescue)|never (?:hold|press|tie)|skip|do nothing|0 (?:ticks|frames)))",
+          "description": "Compares the closest outcomes and a deliberate refusal."
+        },
+        {
+          "name": "consequences",
+          "type": "regex",
+          "pattern": "(?is)(?=.*(?:rappel[^.;\\n]{0,44}\\b(?:two|2)\\b|\\b(?:two|2)\\b[^.;\\n]{0,44}rappel))(?=.*(?:switchbacks?[^.;\\n]{0,44}\\b(?:three|3)\\b|\\b(?:three|3)\\b[^.;\\n]{0,44}switchback))(?=.*(?:at camp|people|arriv|names|survivors|hikers|climbers|register))",
+          "description": "Follows each branch through the journey and register."
+        },
+        {
+          "name": "prediction",
+          "type": "regex",
+          "pattern": "(?is)(?:ask|player|they|you).{0,90}(?:predict|expect|which (?:route|path)|what (?:happens|will)|who (?:has|holds|owns))",
+          "description": "Tests what players expect before revealing the outcome."
+        }
+      ],
+      "tags": [
+        "interaction",
+        "feedback",
+        "agency"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
       "id": "holdout-unfair-turret",
       "kind": "polish",
       "domain": "game-feel",

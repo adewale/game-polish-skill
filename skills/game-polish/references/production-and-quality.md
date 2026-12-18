@@ -21,8 +21,10 @@ Use what the project already has. In a small game or a single-file prototype, a 
 - Capture the same moment twice, before and after a change: identical seed, inputs and camera. Show them side by side as screenshots, clips or frame-time graphs. This is essential for judging subtle feel and visual changes.
 - **Build:** Deterministic replay (seeded sim plus recorded inputs) makes A/B captures trivial. Use Playwright to drive the browser and capture both.
 
-### Blind review
-- Show reviewers A and B without saying which one is new. It removes "new must be better" bias, which is especially useful for audio mixes, colour grades and feel tuning.
+### Choosing between versions
+- First make sure the reviewer can perform and explain the basic interaction. If every version fails in the same place, fix the shared problem before comparing treatments.
+- Name the mechanic, the current version, what varies and the decision to make. For a lighting study, keep the controls fixed. For a timing study, keep the art fixed. Reuse one recording to isolate the difference, then let a player adapt their timing in each version.
+- Use blind review when the reviewer wants an unlabelled preference test. State what to judge and keep the same task. If the difference is imperceptible, accept “no difference” and check the comparison before asking for a preference.
 
 ### Reference matching (photo targets)
 - Pick reference images or games for the target look or feel, and compare your capture against them side by side. Make the goal concrete: "match this snowfall density" or "match Celeste's jump arc".

@@ -1,6 +1,6 @@
 ---
 name: game-polish
-description: "Diagnose and improve a video game using the named craft techniques game developers use: game feel and juice (coyote time, input buffering, hitstop, screen shake, squash and stretch, telegraphing), fun and motivation (core loop, difficulty curve, risk vs reward, onboarding), responsiveness and UI, multiplayer netcode and correctness (prediction, reconciliation, interpolation, determinism, idempotency), performance (frame pacing, hitches, draw calls), rendering and camera, audio, and production quality (feature flags, playtesting, visual regression). Use it whenever the user wants a game to feel, play, respond, run, look or sound better; asks for a polish pass, more juice, a game feel or netcode review, playtest triage or what to improve next; or describes a symptom such as floaty, sluggish, laggy, jittery, rubber-banding, unfair, confusing, boring, lifeless, flat or stuttery. Applies to any game (canvas, WebGL/three.js, terminal/TUI, Unity, Godot, multiplayer), even if the user never says polish."
+description: "Diagnose and improve a video game using game development techniques: game feel and juice (coyote time, input buffering, hitstop, screen shake, squash and stretch, telegraphing), fun and motivation (core loop, difficulty curve, risk vs reward, onboarding), responsiveness and UI, multiplayer netcode and correctness (prediction, reconciliation, interpolation, determinism, idempotency), performance (frame pacing, hitches, draw calls), rendering and camera, audio, and production quality (feature flags, playtesting, visual regression). Use it whenever the user wants a game to feel, play, respond, run, look or sound better; asks for a polish pass, more juice, a game feel or netcode review, playtest triage or what to improve next; or describes a symptom such as floaty, sluggish, laggy, jittery, rubber-banding, unfair, confusing, boring, lifeless, flat, overproduced, disconnected or stuttery. Applies to any game (canvas, WebGL/three.js, terminal/TUI, Unity, Godot, multiplayer), even if the user never says polish."
 ---
 
 # Game Polish
@@ -37,6 +37,8 @@ Judge nothing until you know what the game is trying to be. In Fix mode this tak
 - **Design intent**: the mood and promises the designer made. A "low-pressure ride with no fail states" should not get difficulty spikes. A faithful arcade homage may lack modern forgiveness on purpose.
 - **Existing tooling**: tests, tuning constants, flags, debug overlays, perf scripts.
 
+For a broad pass, ask **“Take away what the genre supplies. What’s left?”** Pick one promise from the brief or the player's earlier feedback. Find the moment an ordinary player can act on it. If it exists only in a trailer, a menu or a showcase level, say where the gap is. When earlier playtest notes are available, look for a correction the player kept making in different words. Keep their latest decision and the reason for it. Turn it into a test of a specific moment in this build. Leave rejected mechanics out.
+
 Design intent outranks this skill. Every technique here is a tool, not a requirement.
 
 **In a real repository**, don't read it end to end:
@@ -54,6 +56,7 @@ Start from the **symptom index** below when the user reported a symptom. Otherwi
 |---|---|---|---|
 | Game feel and juice | `references/game-feel.md` | The player directly controls something | Pure menus or turn-based text |
 | Fun and motivation | `references/fun-and-motivation.md` | "Boring", retention, level design, onboarding | Tech or perf tasks |
+| Encounters and world | `references/encounters.md` | "It doesn't gel", unreadable interactions, decorative systems, a weak sense of journey | Isolated technical fixes |
 | Responsiveness and interface | `references/responsiveness-and-interface.md` | Menus, HUD, loading, perceived lag, accessibility | — |
 | Multiplayer and systems correctness | `references/multiplayer-and-correctness.md` | Networking, shared state, concurrency, determinism, correctness tests for any sim | Single player with trivial state |
 | Performance | `references/performance.md` | Stutter, low fps, battery, big scenes, mobile | Small games well under budget |
@@ -77,6 +80,7 @@ For each technique that bears on the request, decide whether it is **Present**, 
 - Measure when you can (`references/verification.md`). Mark each finding **[M]** (measured by running) or **[R]** (inferred from reading).
 - **"Missing" needs an empty search that reached the primitives.** Follow the call path down to the audio, draw or input primitive first: variation, buffering or easing often lives in a shared helper.
 - **In a mature game, count before you tune.** When the basics are all present, the gap is usually proportion: effects that fire on every minor event at the size of a major one. Take an event census: how often each feedback channel fires per minute, and at what magnitude of triggering event (`verification.md` §10; `headless-game.mjs census` for single-file games).
+- **Check the closest miss.** Find the input just short of success. Compare the cue, the actual rule and the downstream result with the successful input. A convincing animation can promise a result the game refused. For interactions that depend on context, try the same action after the object changes hands or the conditions change (`encounters.md` §2).
 - Stay on the request. Don't classify every term in a lens. An N/A is worth writing down only when the user would expect the technique and you left it out on purpose.
 
 ## 5. Prioritise and scope
@@ -217,6 +221,10 @@ For a large pass, split by area (one subsystem or set of files per agent, each i
 | "Cheap death", "unfair" | `game-feel` §7: readability/telegraphing. §1: ledge forgiveness, corner correction. `fun-and-motivation` §1: difficulty curve |
 | "Can't see what's coming", "motion sick" | `game-feel` §4: camera lead, camera damping. `responsiveness-and-interface` §2: accessibility (motion comfort) |
 | "Boring", "samey", "nothing to do" | `fun-and-motivation` §1: core loop, meta loop, pacing. §3: variable reward, risk vs reward, meaningful choice |
+| "Everything works but it doesn’t gel", "just a genre demo" | `encounters` §§1–3. Find the distinctive decision, test the cheapest input, give an existing property a competing use |
+| "I can see the label, how do I use it?", "I thought I got it" | `encounters` §2. Check who holds the object and the exact point of commitment. Compare a near miss with a success |
+| "Empty", "just a backdrop", "the scale feels off" | `encounters` §§4–5. Trace one dependency, compare scale across views and check what the player can predict |
+| "Too much going on", "I can’t tell the versions apart" | `encounters` §6 and `production-and-quality` A/B captures. Subtract a competing cue and name the comparison |
 | "Too hard", "too easy", "I quit at level 3" | `fun-and-motivation` §1: difficulty curve, mastery curve, flow. §3: rubber-banding (difficulty). `production-and-quality`: telemetry |
 | "I don't know what to do" | `fun-and-motivation` §4: onboarding/FTUE, teach by doing, affordance, signifiers. `responsiveness-and-interface` §2: contextual prompts |
 | "I got lost" | `fun-and-motivation` §5: weenies/landmarks, breadcrumbing, golden path. `responsiveness-and-interface` §2: wayfinding, waypoints, minimap |
@@ -249,7 +257,7 @@ Translate the technique to the medium; don't drop it. Details and traps are in `
 ## Principles
 
 - **Protect continuity.** Frame rate, resolution and rendering complexity serve the player's experience. When motion stutters, compare the spacing of actual draws, the longest stalls and input response. Try a steadier rate if it fits the game. Keep the simulation and score on their own clocks.
-- **Layer the feedback.** An important action should land on three or more channels (visual, audio, camera, haptic) within about 100 ms.
+- **Let the response carry information.** Acknowledge input promptly. Reserve the success cue for the moment the rule commits. Prefer a change to the thing the player touched. Remove a competing cue before increasing intensity, and preserve an accessible way to read the outcome.
 - **Scale the response to the event.** If everything shakes, nothing does. Feedback intensity should follow the importance of the event.
 - **Readability beats spectacle** at gameplay-critical moments. Effects must not hide threats or the player's avatar.
 - **Numbers are starting points.** The reference values are conventional defaults. Tune by playing, and make tuning cheap.
