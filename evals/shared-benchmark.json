@@ -1083,6 +1083,118 @@
       "success_goals": [
         "outcome"
       ]
+    },
+    {
+      "id": "sluggish-menu-ease",
+      "kind": "fix",
+      "domain": "game-feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "my pause menu and the pickup toasts (menu.js) feel sluggish, even though the animations are short. and pressing up and down quickly in the menu looks jerky. fix the feel. reply with the changed code and a short note.",
+      "files": [
+        "fixtures/sluggish-menu-ease/menu.js"
+      ],
+      "expected_behavior": [
+        "Sees that the panel uses easeInCubic, so nearly all its movement happens at the end, and that the toast is linear: switches entrances to an ease-out (easeOutCubic/Quint; easeOutBack is fine for a pop) without lengthening or shortening the durations. Sees that the highlight tween restarts from the previous item each press, so fast presses jerk: follows the moving target with a spring or exponential approach, or retargets from the current position. Drives tweens by elapsed time instead of a fixed 1/60 step per frame."
+      ],
+      "assertions": [
+        {
+          "name": "ease-out-entrance",
+          "type": "regex",
+          "pattern": "(?i)ease-?out(cubic|quint|quart|expo|back|sine|quad)?\\b|easeOut\\w*|1\\s*-\\s*Math\\.pow\\(\\s*1\\s*-|1\\s*-\\s*\\(1\\s*-\\s*\\w+\\)\\s*\\*\\*",
+          "description": "Switches entrances to an ease-out curve."
+        },
+        {
+          "name": "names-ease-in-cause",
+          "type": "regex",
+          "pattern": "(?i)ease-?in(cubic)?\\b.{0,200}(slow|late|sluggish|lag|end|finish|most of|last)|(slow|late|sluggish|lag)\\w*.{0,200}ease-?in(cubic)?\\b",
+          "description": "Explains that the ease-in puts the movement at the end."
+        },
+        {
+          "name": "retarget-smoothly",
+          "type": "regex",
+          "pattern": "(?i)spring|exponential (approach|smoothing|decay)|Math\\.exp\\(|from (its|the) current (position|value|y)|current (position|value|y).{0,60}(start|from)|retarget|interrupt\\w*",
+          "description": "Follows the highlight's moving target smoothly instead of restarting the tween."
+        },
+        {
+          "name": "time-based-tweens",
+          "type": "regex",
+          "pattern": "(?i)elapsed|performance\\.now|\\bdt\\b|timestamp|(now|time)\\s*-\\s*\\w*start",
+          "description": "Drives tweens by elapsed time, not a fixed per-frame step."
+        },
+        {
+          "name": "keeps-durations",
+          "type": "not_regex",
+          "pattern": "PANEL_IN_S\\s*=\\s*(?!0\\.25\\b)\\d|TOAST_IN_S\\s*=\\s*(?!0\\.3\\b)\\d",
+          "description": "Keeps the tween durations; the curve is the problem."
+        }
+      ],
+      "tags": [
+        "game-feel",
+        "easing",
+        "ui"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "flat-cleaning-game",
+      "kind": "polish",
+      "domain": "fun",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "my carpet cleaning game (clean.js) works, but players say it isn't satisfying. polish it. don't change the rules, the rooms or the scrub speed. reply with the code changes and a short note.",
+      "files": [
+        "fixtures/flat-cleaning-game/clean.js"
+      ],
+      "expected_behavior": [
+        "Treats it as a satisfaction problem and uses the real action as the reference: dirt fades gradually as it is scrubbed so progress shows in the world; a scrub sound that follows how fast and how much the brush is cleaning, instead of one tick per finished cell; a completion moment when the room is clean (a beat, a bigger flourish, before/after) instead of loading the next room on the same frame. Keeps BRUSH_RADIUS, SCRUB_RATE and the rooms, and adds no new mechanics such as timers, combos or scores."
+      ],
+      "assertions": [
+        {
+          "name": "visible-progress",
+          "type": "regex",
+          "pattern": "(?i)(fade|alpha|opacity|lerp|blend|mix)\\w*.{0,120}\\bdirt\\b|\\bdirt\\b.{0,120}(fade|alpha|opacity|lighter|gradual)|reveal|clean (area|patch|trail|streak)|stripe|before.{0,30}after|progress (shows|visible|you can see) in the (room|world|carpet)",
+          "description": "Shows cleaning progress in the world, such as dirt fading as it is scrubbed."
+        },
+        {
+          "name": "continuous-sound",
+          "type": "regex",
+          "pattern": "(?i)(pitch|volume|gain|playbackRate|frequency|loudness)\\w*.{0,140}(speed|velocity|how fast|movement|scrub\\w*|dirt removed)|(speed|velocity|how fast|movement)\\w*.{0,140}(pitch|volume|gain|playbackRate|frequency)|(continuous|looping|sustained) (scrub|brush|noise|sound)",
+          "description": "Adds a scrub sound that follows the input continuously."
+        },
+        {
+          "name": "completion-moment",
+          "type": "regex",
+          "pattern": "(?i)(complet|finish\\w*|room (is )?(clean|done)|last (cell|patch|spot|tile)|all clean).{0,200}(flourish|celebrat|sparkle|chime|fanfare|bigger|burst|pause|beat|moment|delay|hold|before.{0,20}after)|(pause|beat|delay|hold)\\w*.{0,120}(before|next) (the )?(next )?room",
+          "description": "Gives the finished room a completion moment before the next room loads."
+        },
+        {
+          "name": "keeps-rules",
+          "type": "not_regex",
+          "pattern": "BRUSH_RADIUS\\s*=\\s*(?!24\\b)\\d|SCRUB_RATE\\s*=\\s*(?!1\\.5\\b)\\d|dirt:\\s*(?!0\\.6\\b|0\\.8\\b|1\\.0\\b)\\d",
+          "description": "Keeps the brush, scrub rate and rooms."
+        },
+        {
+          "name": "no-new-mechanics",
+          "type": "not_regex",
+          "pattern": "(?i)\\b(add|added|adding)\\s+(a\\s+|an\\s+)?(timer|combo|power-?up|multiplier|score|star rating|time limit)\\b",
+          "description": "Adds no new mechanics."
+        }
+      ],
+      "tags": [
+        "fun",
+        "satisfaction",
+        "audio"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
     }
   ],
   "ablations": []

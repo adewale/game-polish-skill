@@ -14,9 +14,9 @@ Entries in §1, §2 and §6, and animation cancelling in §5, change how input b
 ## Contents
 1. Input forgiveness: coyote time, jump buffering, input buffering, corner correction, ledge forgiveness, step-up, slope handling
 2. Movement curves: acceleration, deceleration/friction, air control, jump design by height and time, variable jump height, apex hang, fast fall, momentum preservation, weight/heft
-3. Impact: hitstop, impact frame, screen shake/trauma, feedback layering, haptics, adaptive triggers, juice
+3. Impact: hitstop, impact frame, screen shake/trauma, feedback layering, the real action as the spec, haptics, adaptive triggers, juice
 4. Camera: look-ahead, damping, sense of speed
-5. Animation: animation cancelling, animation principles, squash and stretch, easing, root motion, motion matching, IK/foot planting, procedural animation, ragdoll
+5. Animation: animation cancelling, animation principles, squash and stretch, easing curves and springs, root motion, motion matching, IK/foot planting, procedural animation, ragdoll
 6. Aim and analog input: aim assist, dead zones/response curves, turn rate/sensitivity
 7. Readability/telegraphing
 
@@ -183,6 +183,12 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 - **Stagger chains.** Events that should read as separate moments (a chain of explosions, a combo) need 0.1–0.4 s between them. In one frame they read as one blur.
 - **Return to rest.** Cache each effect's rest value (camera home, mixer level, scale) once, and snap back to it at the end. Reading the current value as "home" when an effect starts drifts further on every overlapping trigger.
 
+### The real action as the spec
+- **What:** When a verb copies something people do (tearing tape, squeezing a tube, scrubbing, snapping a lid shut, mowing), players already know what it should look, sound and feel like. That expectation is the spec for its feedback.
+- **Missing →** "It feels wrong" or "it's not satisfying", often without the player being able to say why: toothpaste that flows at the same rate however hard you squeeze, grass that vanishes instead of falling, a scrub that makes no sound until the stain is gone.
+- **Build:** Watch or record the real action. List its stages: the effort (resistance, building sound), the moment it gives (snap, pop, release), and the result (what is left behind). Match each stage, and keep the timing between them. The same goes for motion: a drawer slides out fast and slows down (ease-out), and a dropped object speeds up, then bounces (§5).
+- **Keep it presentation.** Matching how the real thing looks and sounds is polish. Matching how it behaves (a tube that runs out, tape that tears unevenly) changes the rules, so recommend it instead.
+
 ### Haptics / rumble
 - **What:** Controller or phone vibration that matches events.
 - **Build:** Short sharp pulses (20–60 ms) for hits. Long low pulses for explosions. On the web, use the Gamepad API's `vibrationActuator.playEffect('dual-rumble', …)` or `navigator.vibrate` (Android browsers only; iOS Safari has no support). Feature-detect and always make it optional.
@@ -235,10 +241,45 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 - **In a TUI:** Use alternate glyph frames: a flattened sprite on landing, a tall one on jump.
 - **Find:** `scale|squash|stretch`
 
-### Easing curves
-- **What:** Non-linear interpolation (ease-in, ease-out, back, elastic, spring).
+### Easing curves and springs
+- **What:** A curve that maps a tween's progress (0..1) to how far the value has moved. "In" starts slow, "out" ends slow, "in-out" does both. Back overshoots, elastic oscillates, bounce rebounds. https://easings.net shows the 30 standard curves side by side; the formulas are Robert Penner's.
 - **Rule:** Things entering the screen ease out (decelerate). Things leaving ease in. UI responses should be fast and ease out, at 100–250 ms. Avoid linear tweens for anything organic.
-- **Find:** `lerp|tween|ease|cubic-bezier|transition`
+- **Pick by job:**
+
+  | Job | Curve |
+  |---|---|
+  | Panel, menu or toast entering | `easeOutCubic`, or `easeOutQuint` for snappier |
+  | Panel leaving | `easeInCubic`, shorter than its entrance |
+  | Pickup, button or score pop | `easeOutBack` |
+  | Item flying to the HUD | `easeInBack`: the small dip first reads as anticipation |
+  | Camera move between fixed shots | `easeInOutSine` or `easeInOutCubic` |
+  | Cartoon landing or drop | `easeOutBounce`, rarely |
+  | Jelly or wobbly UI | `easeOutElastic`, rarely |
+  | Anything retargeted mid-move (follow camera, cursor highlight, health bar hit again) | A spring or exponential approach, not a tween |
+
+- **What the curves do** (measured from the standard formulas):
+
+  | Curve | Overshoot | 90% of the way at |
+  |---|---|---|
+  | `easeOutBack` | 10%, at 58% of the duration | 30% |
+  | `easeOutQuint` | none | 37% |
+  | `easeOutCubic` | none | 54% |
+  | linear | none | 90% |
+  | `easeInCubic` | none | 97% |
+  | `easeInBack` | dips 10% backwards first | 97% |
+  | `easeOutElastic` | 37%, at 14% of the duration | n/a (oscillates) |
+
+  How soon a curve is 90% there is roughly how responsive it feels. An ease-in on a response feels late even at 150 ms, because nearly all the movement is at the end.
+- **Missing or mistuned →** "Sluggish" (ease-in on things entering, or a long in-out on instant feedback), "robotic" (linear), "cheap", "bouncy" or "tiring" (elastic or bounce on routine events), "jerky when I press it again" (a tween restarted from its start while still moving).
+- **Build:**
+  - Drive a tween by elapsed time: `p = Math.min(1, (now - start) / duration)`, `value = from + (to - from) * ease(p)`. Set exactly `to` when `p` reaches 1. A fixed step per frame (`t += 0.05`) makes the tween last longer at low frame rates and shorter on fast monitors.
+  - **Don't tween what the player controls.** A fixed-length tween on player movement ignores new input until it ends, which feels like lag. Movement belongs to acceleration curves (§2). Tweens are for presentation.
+  - **Use a spring or an exponential approach for anything that can be retargeted.** Restarting a tween from the current position resets its speed to zero, which shows as a jerk. Exponential approach, `x += (target - x) * (1 - Math.exp(-k * dt))`, follows a moving target smoothly. A critically damped spring also carries speed through the change.
+  - Real motion is the reference: a drawer slides out fast and slows (ease-out), a dropped object speeds up and then bounces (§3, the real action as the spec).
+  - **CSS:** back curves fit in `cubic-bezier` because its y values may leave 0..1. easings.net gives `easeOutBack` as `cubic-bezier(0.34, 1.56, 0.64, 1)`. Elastic and bounce can't be written that way. Use keyframes or the CSS `linear()` function with sampled points.
+  - **Terminal:** positions snap to whole cells, so a short ease across one or two cells is invisible. Ease over several cells, or swap glyphs instead.
+- **Find:** `lerp|tween|ease|cubic-bezier|transition|animate\(`
+- **Test:** The value equals `to` exactly at and after the end. Overshoot stays within its budget. The tween takes the same wall time at 30, 60 and 144 fps (`g.burst` in `scripts/headless-game.mjs` samples it frame by frame).
 
 ### Root motion
 - **What:** Animation data drives character translation, for authentic footfalls.

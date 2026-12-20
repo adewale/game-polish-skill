@@ -240,6 +240,8 @@ For a large pass, split by area (one subsystem or set of files per agent, each i
 | "Washed out", "colours look wrong" | `rendering` §1: linear colour space. §6: tone mapping. `platforms` §3 for three.js |
 | "Shimmering", "crawling edges", "ghosting" | `rendering` §6: TAA, ghosting, specular aliasing, mip mapping, temporal stability |
 | "Sound is annoying or repetitive" | `audio`: randomized variation, sound priority/voice limiting, ambience beds |
+| "Sluggish UI", "menus feel slow", "robotic", "cheap and bouncy" | `game-feel` §5: easing curves and springs |
+| "Not satisfying", "it's a chore", "feels wrong for what it is" | `fun-and-motivation` §3: satisfaction. `game-feel` §3: the real action as the spec |
 | "UI is confusing or slow" | `responsiveness-and-interface` §2: visual hierarchy, Hick's law, Fitts's law, recognition over recall, focus states |
 | "Loading takes forever" | `responsiveness-and-interface` §1: loading masking, prefetching, skeleton screens. `performance` §4: streaming |
 | "It used to feel better" | `production-and-quality`: bisecting regressions, A/B captures |

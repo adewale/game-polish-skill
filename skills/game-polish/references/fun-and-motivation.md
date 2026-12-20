@@ -7,7 +7,7 @@ This file covers why players keep playing. These are design lenses, not code pat
 ## Contents
 1. Loops: core loop, meta loop, flow, difficulty curve/pacing, mastery curve
 2. Systems: emergence, systemic design, sandbox/toybox
-3. Motivation: variable reward, intrinsic vs extrinsic, rubber-banding (difficulty), risk vs reward, meaningful choice, player agency, player expression, collections, replayability
+3. Motivation: variable reward, intrinsic vs extrinsic, rubber-banding (difficulty), risk vs reward, meaningful choice, player agency, player expression, collections, satisfaction, replayability
 4. Communication: affordance, signifiers, discoverability/secrets, onboarding/FTUE, teach by doing, diegetic UI
 5. World: environmental storytelling, ambient life, points-of-interest density, weenies/landmarks, golden path, breadcrumbing, daily rhythm, photo mode, social presence
 
@@ -87,6 +87,20 @@ This file covers why players keep playing. These are design lenses, not code pat
 
 ### Collections / completionism
 - **Build:** Collections should be visible (a gallery or log), show progress, and be satisfying to complete. Make them optional in low-pressure designs.
+
+### Satisfaction (relaxation, order, accomplishment)
+- **What:** The pleasure of making something clean, tidy or complete. Cleaning, sorting, packing and mowing games run on it, and most games have satisfying chores somewhere: inventory, crafting, building, collecting.
+- **Missing →** "It's not satisfying", "it's a chore", "nothing feels finished".
+- **Build** (presentation, so it belongs in a polish pass):
+  - **Progress you can see in the world:** mowing stripes, a clean patch spreading under the brush, shelves filling up. A percentage is a backup, not the main cue.
+  - **Feedback that follows the input continuously:** a scrub sound whose volume or pitch tracks how fast the player moves, resistance before something gives. One-shot sounds on a continuous action feel disconnected.
+  - **Snap and click:** pieces settle into place with a small overshoot (`easeOutBack`, `game-feel.md` §5) and a crisp sound, and the alignment is visible.
+  - **Before and after:** briefly show the starting state at the end.
+  - **A moment of completion:** when the last piece lands, a response bigger than any per-item one, then a beat of quiet before the next task.
+  - **The real action as the spec** (`game-feel.md` §3): people know what the real chore looks and sounds like.
+- **Design side (recommend, don't build):** "Familiar setting plus an unexpected mechanic" keeps a chore game surprising: package sorting as a spatial puzzle, restoring old objects with merging, dispatching trains as resource management. The best of these are understood at a glance and still surprise later. Any such twist is a rules change.
+- **Find:** `progress|complete|clean|sort|snap|reveal|mask`
+- **Test:** An event census (`verification.md` §10): the completion response should be the largest single response in the session, and continuous feedback should fire while the player acts, not only when an item finishes.
 
 ### Replayability
 - **Sources:** Procedural variation, scoring and mastery, multiple routes, varied characters, social play, daily seeds.
