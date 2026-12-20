@@ -51,6 +51,20 @@ Copy `skills/game-polish` into your agent's skills folder. For Claude Code that'
 
 [skill-eval-harness](https://github.com/adewale/skill-eval-harness) 0.6.0, `claude-sonnet-5-5`. Graders are deterministic and read the answer text (see [`evals/shared-harness.md`](evals/shared-harness.md)).
 
+### Unreleased: easing and satisfaction (2026-12-20), 2 new `tune` cases, 3 runs per arm
+
+Only the two new cases were run, on Sonnet.
+
+| Case | With | Without | Note |
+|---|---|---|---|
+| `flat-cleaning-game` | 93% | 80% | Without the skill, 2 of 3 runs played a one-shot sound per cleared cell instead of a scrub sound that follows the brush, and 1 loaded the next room on the same frame. One with-skill run also used per-cell notes |
+| `sluggish-menu-ease` | 100% | 100% | Saturated: Sonnet already knows to swap the ease-in entrance for an ease-out, follow a moving target smoothly, and time tweens by elapsed time. It stays as a regression guard |
+
+Grader fixes before these numbers:
+- The room-rules check matched `dirt: 1` in the original code, so every run failed it.
+- A duration check encoded a preference, not a skill rule: all 6 runs trimmed the entrance from 0.25 s to about 0.2 s and said so. It was removed.
+- Two phrasings were widened, one for each arm: "a soft brushing hiss plays while you scrub" (without) and "ease-in (`t³`), so it barely moved for the first part" (without).
+
 ### v0.3.0 (2026-12-09): 10 `tune` + 4 `holdout` cases, 3 runs per arm
 
 | | With skill | Without skill |

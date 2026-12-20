@@ -14,7 +14,8 @@ All notable changes to the game-polish skill are documented in this file.
 - Expanded easing into "easing curves and springs" (`game-feel.md` §5), drawing on easings.net: which curve suits which job, measured overshoot and time to 90% for the common curves, tweens driven by elapsed time, no tweens on player-controlled movement, springs or exponential approach for anything retargeted, CSS and terminal limits.
 - Added "the real action as the spec" (`game-feel.md` §3) and "satisfaction" (`fun-and-motivation.md` §3), from a post on everyday activities as a source of casual games: visible progress in the world, feedback that follows the input continuously, snap and click, before and after, a moment of completion. "Familiar setting plus an unexpected mechanic" is listed as a design recommendation, not a polish change.
 - Added symptom-index rows for sluggish or robotic UI and for "not satisfying" or "feels wrong for what it is".
-- Added the `sluggish-menu-ease` and `flat-cleaning-game` tune cases.
+- Added the `sluggish-menu-ease` and `flat-cleaning-game` tune cases. On Sonnet, `flat-cleaning-game` separates the arms (93% vs 80%) and `sluggish-menu-ease` doesn't (100% vs 100%).
+- Added two grader-testing rules to `evals/shared-harness.md`: test with the harness's regex semantics (no DOTALL), and run every `not_regex` grader against its own fixture.
 
 ## [0.3.0] - 2026-12-09
 

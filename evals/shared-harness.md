@@ -59,4 +59,8 @@ skill-benchmark render-viewer --benchmark eval-runs/latest/benchmark.json --runs
 
 Before spending model runs on a new or changed grader, test its pattern against a hand-written good answer and a bad one, including the phrasings a good answer might use. Three graders in the first round, and one in the second, were false negatives that only this catches.
 
+Two checks that would have caught later grader bugs:
+- **Test with the harness's regex semantics.** Patterns run with Python `re` and only the flags inside the pattern, so `.` does not match a newline. A local test that adds `re.S` (DOTALL) passes answers the harness will fail.
+- **Run every `not_regex` grader against the case's own fixture.** If the untouched fixture trips it, every run fails. One room-rules grader matched `dirt: 1` on each grid cell in the original code.
+
 `--allow-scripts` lets the two repo-owned oracles in `evals/oracles/` run: a code-line budget and a "core loop before juice" ordering check. `eval-runs/` is gitignored.

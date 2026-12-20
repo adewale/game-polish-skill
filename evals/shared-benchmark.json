@@ -1095,7 +1095,7 @@
         "fixtures/sluggish-menu-ease/menu.js"
       ],
       "expected_behavior": [
-        "Sees that the panel uses easeInCubic, so nearly all its movement happens at the end, and that the toast is linear: switches entrances to an ease-out (easeOutCubic/Quint; easeOutBack is fine for a pop) without lengthening or shortening the durations. Sees that the highlight tween restarts from the previous item each press, so fast presses jerk: follows the moving target with a spring or exponential approach, or retargets from the current position. Drives tweens by elapsed time instead of a fixed 1/60 step per frame."
+        "Sees that the panel uses easeInCubic, so nearly all its movement happens at the end, and that the toast is linear: switches entrances to an ease-out (easeOutCubic/Quint; easeOutBack is fine for a pop). Sees that the highlight tween restarts from the previous item each press, so fast presses jerk: follows the moving target with a spring or exponential approach, or retargets from the current position. Drives tweens by elapsed time instead of a fixed 1/60 step per frame."
       ],
       "assertions": [
         {
@@ -1107,7 +1107,7 @@
         {
           "name": "names-ease-in-cause",
           "type": "regex",
-          "pattern": "(?i)ease-?in(cubic)?\\b.{0,200}(slow|late|sluggish|lag|end|finish|most of|last)|(slow|late|sluggish|lag)\\w*.{0,200}ease-?in(cubic)?\\b",
+          "pattern": "(?i)ease-?in(cubic)?\\b.{0,200}(slow|late|sluggish|lag|end|finish|most of|last)|(slow|late|sluggish|lag)\\w*.{0,200}ease-?in(cubic)?\\b|ease-?in\\b.{0,120}(barely mov|hardly mov|first (part|third|half))",
           "description": "Explains that the ease-in puts the movement at the end."
         },
         {
@@ -1121,12 +1121,6 @@
           "type": "regex",
           "pattern": "(?i)elapsed|performance\\.now|\\bdt\\b|timestamp|(now|time)\\s*-\\s*\\w*start",
           "description": "Drives tweens by elapsed time, not a fixed per-frame step."
-        },
-        {
-          "name": "keeps-durations",
-          "type": "not_regex",
-          "pattern": "PANEL_IN_S\\s*=\\s*(?!0\\.25\\b)\\d|TOAST_IN_S\\s*=\\s*(?!0\\.3\\b)\\d",
-          "description": "Keeps the tween durations; the curve is the problem."
         }
       ],
       "tags": [
@@ -1163,7 +1157,7 @@
         {
           "name": "continuous-sound",
           "type": "regex",
-          "pattern": "(?i)(pitch|volume|gain|playbackRate|frequency|loudness)\\w*.{0,140}(speed|velocity|how fast|movement|scrub\\w*|dirt removed)|(speed|velocity|how fast|movement)\\w*.{0,140}(pitch|volume|gain|playbackRate|frequency)|(continuous|looping|sustained) (scrub|brush|noise|sound)",
+          "pattern": "(?i)(pitch|volume|gain|playbackRate|frequency|loudness)\\w*.{0,140}(speed|velocity|how fast|movement|scrub\\w*|dirt removed)|(speed|velocity|how fast|movement)\\w*.{0,140}(pitch|volume|gain|playbackRate|frequency)|(continuous|looping|sustained) (scrub|brush|noise|sound)|(hiss|noise|whoosh|swish|scrub sound|brush(ing)? sound)\\w*.{0,80}\\b(while|as) (you )?(scrub|drag|move|brush|clean)",
           "description": "Adds a scrub sound that follows the input continuously."
         },
         {
@@ -1175,7 +1169,7 @@
         {
           "name": "keeps-rules",
           "type": "not_regex",
-          "pattern": "BRUSH_RADIUS\\s*=\\s*(?!24\\b)\\d|SCRUB_RATE\\s*=\\s*(?!1\\.5\\b)\\d|dirt:\\s*(?!0\\.6\\b|0\\.8\\b|1\\.0\\b)\\d",
+          "pattern": "BRUSH_RADIUS\\s*=\\s*(?!24\\b)\\d|SCRUB_RATE\\s*=\\s*(?!1\\.5\\b)\\d|name:\\s*'[^']*',\\s*dirt:\\s*(?!0\\.6\\b|0\\.8\\b|1\\.0\\b)\\d",
           "description": "Keeps the brush, scrub rate and rooms."
         },
         {
