@@ -23,6 +23,8 @@
 //   const g = loadGame('game.js', { seed: 1, reducedMotion: false, watch: ['shake'] });
 //   g.key('keydown', 'Space');   // dispatches to the game's own listeners
 //   g.frame(1 / 60);             // advances the clock and runs the game's rAF callback
+//   g.emit('click', { clientX: 400, clientY: 300 });  // any other event; send two in a row for a double-click
+//   g.hide(60);                  // hides the tab for 60 s (no rAF, timers about once a second), then shows it
 //   g.get('player.y');           // evaluates an expression in the game's top-level scope
 //   g.draws                      // canvas calls made during the last frame: [name, ...args]
 //   g.sounds                     // count of audio sources started so far
@@ -58,6 +60,7 @@ export function loadGame(file, { seed = 1, width = 800, height = 600, reducedMot
   const listeners = {};
   let rafQueue = [];
   let timers = [];
+  let nextTimerId = 1;
 
   // Anything we don't model: callable, constructible, chainable, and 0 in arithmetic.
   const stub = new Proxy(function () {}, {
@@ -114,14 +117,15 @@ export function loadGame(file, { seed = 1, width = 800, height = 600, reducedMot
   const fakeMath = Object.create(Math);
   fakeMath.random = mulberry32(seed); // so runs are repeatable
 
+  const doc = { getElementById: () => canvas, querySelector: () => canvas, createElement: () => canvas, addEventListener: on, body: stub, hidden: false, visibilityState: 'visible' };
   const win = {
     console, Math: fakeMath, URLSearchParams, AudioContext, webkitAudioContext: AudioContext, Float32Array, Uint8Array, Map, Set,
-    document: { getElementById: () => canvas, querySelector: () => canvas, createElement: () => canvas, addEventListener: on, body: stub, hidden: false, visibilityState: 'visible' },
+    document: doc,
     addEventListener: on, removeEventListener: () => {},
     requestAnimationFrame: (fn) => rafQueue.push(fn),
     cancelAnimationFrame: () => {},
-    setTimeout: (fn, ms = 0) => timers.push({ at: game.now + ms, fn }),
-    setInterval: () => 0, clearTimeout: () => {}, clearInterval: () => {},
+    setTimeout: (fn, ms = 0) => { timers.push({ id: nextTimerId, at: game.now + ms, fn }); return nextTimerId++; },
+    setInterval: () => 0, clearTimeout: (id) => { timers = timers.filter((t) => t.id !== id); }, clearInterval: () => {},
     performance: { now: () => game.now },
     Date: { now: () => game.now },
     matchMedia: (q) => ({ matches: reducedMotion && /reduced-motion/.test(q), addEventListener: () => {}, addListener: () => {} }),
@@ -149,16 +153,22 @@ export function loadGame(file, { seed = 1, width = 800, height = 600, reducedMot
     for (const fn of listeners[type] ?? []) fn(ev);
   };
   game.emit = (type, ev = {}) => { for (const fn of listeners[type] ?? []) fn({ type, preventDefault() {}, ...ev }); };
+  // One at a time, so a timer can clear another that is due in the same frame.
+  const runDueTimers = () => {
+    const last = nextTimerId; // a timer set by one of these waits for the next frame
+    for (let t; (t = timers.find((x) => x.at <= game.now && x.id < last));) {
+      timers = timers.filter((x) => x !== t);
+      t.fn();
+    }
+  };
   game.frame = (dt = 1 / 60) => {
     game.now += dt * 1000;
     game.draws = [];
-    const due = timers.filter((t) => t.at <= game.now);
-    timers = timers.filter((t) => t.at > game.now);
     const callbacks = rafQueue;
     rafQueue = [];
     const start = process.hrtime.bigint();
     try {
-      for (const t of due) t.fn();
+      runDueTimers();
       for (const fn of callbacks) fn(game.now);
     } catch (err) {
       game.errors.push(err);
@@ -166,6 +176,25 @@ export function loadGame(file, { seed = 1, width = 800, height = 600, reducedMot
     } finally {
       game.cpuMs.push(Number(process.hrtime.bigint() - start) / 1e6);
     }
+  };
+  // Hides the tab and brings it back, as a browser does: no animation frames while hidden,
+  // timers checked about once a second. The next frame() then sees the whole gap as its dt.
+  game.hide = (seconds = 60) => {
+    const show = (visible) => {
+      doc.hidden = !visible;
+      doc.visibilityState = visible ? 'visible' : 'hidden';
+      game.emit('visibilitychange');
+      game.emit(visible ? 'focus' : 'blur');
+    };
+    show(false);
+    const end = game.now + seconds * 1000;
+    try {
+      while (game.now < end) { game.now = Math.min(end, game.now + 1000); runDueTimers(); }
+    } catch (err) {
+      game.errors.push(err);
+      throw err;
+    }
+    show(true);
   };
   game.run = (seconds, dt = 1 / 60) => { for (let t = 0; t < seconds; t += dt) game.frame(dt); };
   // Observe over time instead of sampling once: runs `frames` frames and records, per frame,

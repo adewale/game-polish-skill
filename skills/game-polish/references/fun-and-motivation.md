@@ -7,7 +7,7 @@ This file covers why players keep playing. These are design lenses, not code pat
 ## Contents
 1. Loops: core loop, meta loop, flow, difficulty curve/pacing, mastery curve
 2. Systems: emergence, systemic design, sandbox/toybox
-3. Motivation: variable reward, intrinsic vs extrinsic, rubber-banding (difficulty), risk vs reward, meaningful choice, player agency, player expression, collections, satisfaction, replayability
+3. Motivation: variable reward, intrinsic vs extrinsic, rubber-banding (difficulty), risk vs reward, meaningful choice, player agency, player expression, collections, satisfaction, signature moment, replayability
 4. Communication: affordance, signifiers, discoverability/secrets, onboarding/FTUE, teach by doing, diegetic UI
 5. World: environmental storytelling, ambient life, points-of-interest density, weenies/landmarks, golden path, breadcrumbing, daily rhythm, photo mode, social presence
 
@@ -101,6 +101,14 @@ This file covers why players keep playing. These are design lenses, not code pat
 - **Design side (recommend, don't build):** "Familiar setting plus an unexpected mechanic" keeps a chore game surprising: package sorting as a spatial puzzle, restoring old objects with merging, dispatching trains as resource management. The best of these are understood at a glance and still surprise later. Any such twist is a rules change.
 - **Find:** `progress|complete|clean|sort|snap|reveal|mask`
 - **Test:** An event census (`verification.md` §10): the completion response should be the largest single response in the session, and continuous feedback should fire while the player acts, not only when an item finishes.
+
+### Signature moment
+- **What:** The one thing a player would describe to a friend or clip to share. Fun decides whether they keep playing; this decides whether they remember the game afterwards.
+- **Ask:** What do players say when you ask "What do you remember?" (`verification.md` §14). If each names something different, or nothing, the game has no signature yet.
+- **Where one can come from:** a mechanic that surprises but makes sense; a look nobody mistakes for another game; how one action feels; a subject that touches the player's own life (sorting childhood keepsakes, not shelves of stock); a single moment worth a screenshot.
+- **Build** (presentation): Find the moment the game already has and give it the largest response, the best sound and the cleanest frame. Quieten what competes with it. Don't spread the same effort over everything.
+- **Design side (recommend, don't build):** Start from a proven mechanic, keep its easily understood controls, and change one dimension: subject, space, interaction or win condition. Prototype several versions and ask what people remember, as well as whether they had fun. See `encounters.md` §1 for testing whether the distinctive part changes a decision in play.
+- **Test:** An event census (`verification.md` §10): the signature moment's response is the largest in an ordinary run, and it isn't matched by routine events.
 
 ### Replayability
 - **Sources:** Procedural variation, scoring and mastery, multiple routes, varied characters, social play, daily seeds.

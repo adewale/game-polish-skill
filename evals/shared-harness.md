@@ -16,7 +16,7 @@ python3 -m unittest discover -s evals/oracles -v
 
 ## Cases
 
-Fourteen cases are in the `tune` split and four in `holdout`. Each has a small fixture under `evals/fixtures/` with planted problems:
+Sixteen cases are in the `tune` split and four in `holdout`. Each has a small fixture under `evals/fixtures/` with planted problems:
 
 | Case | Mode | What it checks |
 |---|---|---|
@@ -32,6 +32,8 @@ Fourteen cases are in the `tune` split and four in `holdout`. Each has a small f
 | `buffer-side-effect` | Fix | Shot buffering with a named window where 0 turns it off, the 0.35 s cooldown kept, and the effective fire-rate rise reported as a balance effect |
 | `sluggish-menu-ease` | Fix | The entrance's ease-in named as the cause and swapped for an ease-out at the same duration, the highlight retargeted with a spring or exponential approach, tweens driven by elapsed time |
 | `flat-cleaning-game` | Polish | Dirt that fades as it is scrubbed, a scrub sound that follows the input, a completion moment before the next room, the rules kept, no new mechanics |
+| `unsolvable-level` | Review | Six key-and-door levels: level 5 can't be won, level 3 can (78 moves) but can strand the player, the rest are fine. The verdict must come from a search. `tests/solve.test.mjs` proves the planted answers |
+| `double-claim-reward` | Polish | Two bugs behind a request for polish: a second click during the claim delay pays again, and a long frame skips past the count-up's exact-match finish. Both fixed and reported, amounts kept |
 | `night-crossing` | Review | A near miss that looks successful, an item that still appears in the pack after a handoff, two valid routes and a prediction test |
 | `uneven-scroll` | Review | Compare two synthetic minute-long traces, separate callbacks from submissions, quantify uneven intervals despite matching P99, identify the latency and stall costs, preserve steering and music, reuse the sky pass and test a crossing |
 
@@ -48,6 +50,13 @@ The holdouts were written in the same session as the 0.3.0 skill edits, by the s
 
 Answer runs are read-only, so every prompt asks for the code changes or plan in the reply, and the graders read `output.md`.
 
+`unsolvable-level` is the exception: a level can't be searched without running code. Run it, in both arms, through a wrapper passed as `--claude-bin` that adds only `node` and file writes:
+
+```sh
+#!/bin/sh
+exec claude "$@" --allowedTools "Bash(node:*)" "Write"
+```
+
 ## Running with a model
 
 ```sh
@@ -62,5 +71,7 @@ Before spending model runs on a new or changed grader, test its pattern against 
 Two checks that would have caught later grader bugs:
 - **Test with the harness's regex semantics.** Patterns run with Python `re` and only the flags inside the pattern, so `.` does not match a newline. A local test that adds `re.S` (DOTALL) passes answers the harness will fail.
 - **Run every `not_regex` grader against the case's own fixture.** If the untouched fixture trips it, every run fails. One room-rules grader matched `dirt: 1` on each grid cell in the original code.
+
+Read what each grader matched, in passes as well as failures. A bare number is a poor anchor: a check for "level 3" written as `\b3\b` passed three wrong answers by matching coordinates.
 
 `--allow-scripts` lets the two repo-owned oracles in `evals/oracles/` run: a code-line budget and a "core loop before juice" ordering check. `eval-runs/` is gitignored.

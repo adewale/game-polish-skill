@@ -38,6 +38,7 @@ skills/game-polish/
   references/platforms.md          terminal/TUI, Canvas2D, three.js, server-authoritative, browser
   references/verification.md       checking feel, netcode and perf changes without hands on the controls
   scripts/frame-pacing.mjs         measure cadence deviations and long gaps from a draw trace
+  scripts/solve.mjs                search a puzzle level's states: winnable, impossible, dead ends
   scripts/headless-game.mjs        run a single-file canvas game in Node with fake canvas, clock and keys
 evals/                             shared-benchmark manifest, fixtures, oracles (see evals/shared-harness.md)
 scripts/                           CI checks: install boundary, frontmatter, vocabulary coverage
@@ -50,6 +51,18 @@ Copy `skills/game-polish` into your agent's skills folder. For Claude Code that'
 ## Eval results
 
 [skill-eval-harness](https://github.com/adewale/skill-eval-harness) 0.6.0, `claude-sonnet-5-5`. Graders are deterministic and read the answer text (see [`evals/shared-harness.md`](evals/shared-harness.md)).
+
+### Unreleased: levels that can't be won and double payouts (2026-12-22), 2 new `tune` cases, 3 runs per arm
+
+Only the two new cases were run, on Sonnet. In `unsolvable-level`, both arms were allowed to run `node`.
+
+| Case | With | Without | Note |
+|---|---|---|---|
+| `unsolvable-level` | 100% | 72% | Every run in both arms wrote a search and found the impossible level. The gap is the level that can be won but strands the player: all 3 runs with the skill found it. Without it, 0 of 3 did, and one told the designer that players' other complaints meant the levels were "hard, not broken" |
+| `double-claim-reward` | 100% | 100% | Saturated: Sonnet finds and fixes both bugs unprompted. It stays as a regression guard |
+
+- **The prediction was wrong.** The case was written expecting Sonnet to judge the maps by eye without the skill. It didn't. What the skill adds is the second question, "can the player get stuck?", not the search.
+- **Two graders were fixed after the runs.** The check for the stranding level had passed all three answers without the skill, because it matched coordinates such as "(10,3)" near "stuck" in text about level 5. Tightening it lowered that arm from 89% to 72%. The other fix accepts `setPhase('claiming')` and raised one run with the skill.
 
 ### Unreleased: easing and satisfaction (2026-12-20), 2 new `tune` cases, 3 runs per arm
 

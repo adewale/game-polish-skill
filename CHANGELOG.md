@@ -4,6 +4,16 @@ All notable changes to the game-polish skill are documented in this file.
 
 ## Unreleased
 
+From two posts on AI-made games: five layers of acceptance checks, and what makes a game memorable.
+
+- Added `scripts/solve.mjs`, which searches every state a puzzle level can reach and reports whether it can be won, the shortest solution and the dead ends. A search that hits its limit reports "unknown", never "impossible". `verification.md` §18 covers when to use it and who decides the fix.
+- Extended the adversarial order (`verification.md` §15): press everything that pays out twice, leave and come back mid-transition, drag badly.
+- `headless-game.mjs`: added `g.hide(seconds)` to hide and show the tab, and made `clearTimeout` work.
+- Added loading time, 10-minute runs and slow devices to `performance.md` §1, and failed resource loads to the Playwright checks.
+- Added "signature moment" (`fun-and-motivation.md` §3), the playtest question "What do you remember?", and a Polish-mode rule to spend the most effort on the game's signature action.
+- Added symptom rows for "impossible" levels, double rewards and forgettable games.
+- Added the `unsolvable-level` and `double-claim-reward` tune cases. On Sonnet, `unsolvable-level` separates the arms (100% vs 72%) and `double-claim-reward` doesn't (100% vs 100%).
+
 - Added six questions for polishing encounters, drawn from playtest feedback across a shooter, an exploration game and a walking tour. Trace the nearest miss, an object's competing uses and the evidence left by a choice.
 - Replaced the fixed feedback channel count with guidance on cue timing, subtraction and accessibility. Compare named variants by default.
 - Added the Night Crossing review case and model-free checks for the encounter and its graders.

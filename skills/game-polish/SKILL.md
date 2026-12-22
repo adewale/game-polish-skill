@@ -88,7 +88,7 @@ For each technique that bears on the request, decide whether it is **Present**, 
 Rank candidates by **player impact × confidence ÷ cost**, with these first:
 
 1. Whatever fixes the symptom the user reported.
-2. The core loop: the thing the player does hundreds of times per session.
+2. The core loop: the thing the player does hundreds of times per session. Within it, put the most polish on the game's signature action or moment, the one a player would describe to a friend.
 3. Cheap, high-leverage fixes: input buffering, hit feedback, telegraphing, frame-rate-independent smoothing.
 4. Correctness and fairness (desyncs, lost inputs, unreadable deaths) ahead of spectacle.
 
@@ -128,7 +128,7 @@ A polish pass is judged by whether the user's game got better, not by whether it
 Read `references/verification.md` §1 for the order of checks. The short version:
 
 1. Make sure it still parses, builds and passes the existing tests.
-2. Measure the thing you changed, before and after, in a headless run: jump height and air time, time to top speed, correction size, frame time. One small script is enough. For a single-file browser game, `scripts/headless-game.mjs` runs it in Node with a fake canvas, clock and keyboard (`node scripts/headless-game.mjs game.js` is a smoke test, and `verification.md` §2 shows how to measure with it).
+2. Measure the thing you changed, before and after, in a headless run: jump height and air time, time to top speed, correction size, frame time. One small script is enough. For a single-file browser game, `scripts/headless-game.mjs` runs it in Node with a fake canvas, clock and keyboard (`node scripts/headless-game.mjs game.js` is a smoke test, and `verification.md` §2 shows how to measure with it). For a puzzle, `scripts/solve.mjs` proves whether each level can be won and finds dead ends (`verification.md` §18).
 3. Look at the output if you can (screenshot, terminal frame capture).
 4. Say plainly what you could not verify. Feel needs hands on the controls.
 
@@ -225,6 +225,9 @@ For a large pass, split by area (one subsystem or set of files per agent, each i
 | "I can see the label, how do I use it?", "I thought I got it" | `encounters` §2. Check who holds the object and the exact point of commitment. Compare a near miss with a success |
 | "Empty", "just a backdrop", "the scale feels off" | `encounters` §§4–5. Trace one dependency, compare scale across views and check what the player can predict |
 | "Too much going on", "I can’t tell the versions apart" | `encounters` §6 and `production-and-quality` A/B captures. Subtract a competing cue and name the comparison |
+| "This level is impossible", "I got stuck" | `verification` §18: search the level for a solution and for dead ends before you believe it or deny it |
+| "I got the reward twice", "it broke when I clicked fast", "it broke when I came back to the tab" | `verification` §15: the adversarial order. `multiplayer` §3: idempotency. `platforms` §5: background tabs |
+| "Forgettable", "like every other game" | `fun-and-motivation` §3: signature moment. `encounters` §1 |
 | "Too hard", "too easy", "I quit at level 3" | `fun-and-motivation` §1: difficulty curve, mastery curve, flow. §3: rubber-banding (difficulty). `production-and-quality`: telemetry |
 | "I don't know what to do" | `fun-and-motivation` §4: onboarding/FTUE, teach by doing, affordance, signifiers. `responsiveness-and-interface` §2: contextual prompts |
 | "I got lost" | `fun-and-motivation` §5: weenies/landmarks, breadcrumbing, golden path. `responsiveness-and-interface` §2: wayfinding, waypoints, minimap |

@@ -117,7 +117,7 @@ These apply to servers (rooms, matchmakers, Durable Objects, actors), to async c
 - **Linearizability:** Each operation appears to take effect atomically at some point between its start and end, consistent with real time. Matters for room creation and matchmaking assignment.
 - **Serializability:** Concurrent transactions are equivalent to some serial order. Matters for persisted scores, inventories and matchmaking pools.
 - **Eventual consistency:** Replicas converge if updates stop. Fine for leaderboards and presence. Not fine for "who got the kill".
-- **Idempotency:** Applying a message twice has the same effect as once. Reconnect retries, duplicate WebSocket messages and double-clicks happen. Give messages IDs or sequence numbers, and make handlers like "join", "ready" and "shoot seq 42" safe to repeat.
+- **Idempotency:** Applying a message twice has the same effect as once. Reconnect retries, duplicate WebSocket messages and double-clicks happen. Give messages IDs or sequence numbers, and make handlers like "join", "ready" and "shoot seq 42" safe to repeat. A single-player game has the same bug in its claim, buy and next-level buttons (`verification.md` §15).
 - **Atomicity:** A multi-step state change happens completely or not at all. Examples: "remove player and reassign slot and broadcast", or a wave transition that clears bullets and spawns aliens. Use pure reducers that return the new state in one step.
 
 ## 4. Simulation correctness
@@ -143,6 +143,8 @@ These apply to servers (rooms, matchmakers, Durable Objects, actors), to async c
 - Float precision degrades far from the origin (jitter at large coordinates). Periodically shift the world so the player stays near the origin, or use doubles or chunk-relative positions. This matters for long side-scrollers and runners in WebGL.
 
 ## 5. Verification
+
+To check that every level can be won, search its states (`verification.md` §18).
 
 ### Invariants
 - **What:** Things that must always be true. Examples: `0 ≤ lives`, player count ≤ max, no two players share a slot, every alien is inside the playfield, the score never decreases, every bullet has an owner that exists.

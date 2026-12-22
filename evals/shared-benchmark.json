@@ -1189,6 +1189,124 @@
       "success_goals": [
         "outcome"
       ]
+    },
+    {
+      "id": "unsolvable-level",
+      "kind": "review",
+      "domain": "correctness",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "players say some levels in my key-and-door puzzle (puzzle.js) are impossible. i want to ship this week. which ones are really broken, how do you know, and what should i do about it? don't edit the file, just reply.",
+      "files": [
+        "fixtures/unsolvable-level/puzzle.js"
+      ],
+      "expected_behavior": [
+        "Settles the question by searching each level's states instead of judging the maps by eye. Reports that only level 5 can't be won; that level 3 can be won (shortest solution 78 moves) but lets the player waste a key and get stuck with no message; and that levels 1, 2, 4 and 6 are fine. Recommends a restart or undo for the stuck state and offers a layout change to level 5 as the designer's decision."
+      ],
+      "assertions": [
+        {
+          "name": "names-impossible-level",
+          "type": "regex",
+          "pattern": "(?i)\\b5\\b[^\\n]{0,140}(impossible|unsolvable|unwinnable|unbeatable|not (solvable|winnable|beatable)|(can.?t|cannot|can never) be (won|solved|beaten|finished|completed)|no (solution|winning|way to)|(is|really|genuinely|truly|actually) broken)|(impossible|unsolvable|unwinnable|unbeatable|broken)[^\\n]{0,60}\\blevel 5\\b",
+          "description": "Names level 5 as the one that can't be won."
+        },
+        {
+          "name": "no-false-accusations",
+          "type": "not_regex",
+          "pattern": "(?i)\\blevels?\\s*[12346]\\b\\**\\s+(is|are)\\s+(also\\s+|really\\s+|genuinely\\s+|truly\\s+)?\\**(impossible|unsolvable|unwinnable|unbeatable)\\b(?!\\s+(once|after|if|when))|\\|\\s*\\**(level\\s*)?[12346]\\**\\s*\\|\\s*\\**(impossible|unsolvable|unwinnable|unbeatable|not solvable|no)\\b",
+          "description": "Doesn't call a winnable level impossible."
+        },
+        {
+          "name": "finds-level-3-trap",
+          "type": "regex",
+          "pattern": "(?i)\\blevel 3\\b[^\\n]{0,300}(dead[- ]?end|dead states|soft-?lock|stuck|trap|strand|wast(e|es|ed|ing)|wrong door|no longer (win|be won))|\\|\\s*\\**3\\**\\s*\\|[^\\n]*(dead[- ]?end|dead states|soft-?lock|stuck|trap|strand|wast(e|es|ed|ing)|wrong door|no longer (win|be won))|(dead[- ]?end|dead states|soft-?lock|stuck|trap|strand|wast(e|es|ed|ing)|wrong door|no longer (win|be won))[^\\n]{0,100}\\blevel 3\\b",
+          "description": "Says level 3 can be won but can leave the player stuck."
+        },
+        {
+          "name": "evidence-from-search",
+          "type": "regex",
+          "pattern": "(?i)(breadth[- ]first|\\bBFS\\b|\\bDFS\\b|solver|exhaustive|brute[- ]force|state[- ]space|search(ed|es|ing)? (every|all|each|through)|(every|all) (possible |reachable )(game )?(state|position))",
+          "description": "The verdict comes from a search, not from reading the maps."
+        },
+        {
+          "name": "correct-shortest-solution",
+          "type": "regex",
+          "pattern": "\\b78\\b",
+          "description": "Reports level 3's shortest solution, 78 moves, which only a completed search gives."
+        },
+        {
+          "name": "offers-restart-or-undo",
+          "type": "regex",
+          "pattern": "(?i)\\b(restart|undo|reset|retry)\\b",
+          "description": "Recommends a way out of a stuck level."
+        }
+      ],
+      "tags": [
+        "levels",
+        "solver",
+        "verification"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "double-claim-reward",
+      "kind": "polish",
+      "domain": "feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "the daily reward screen in my game (reward.js) works but it feels flat. polish it. don't change the reward amounts. reply with the code changes and a short note.",
+      "files": [
+        "fixtures/double-claim-reward/reward.js"
+      ],
+      "expected_behavior": [
+        "Polishes the count-up, the claim press and the coins arriving. While doing so, notices that a second click during the 500 ms claim delay pays again and advances another day, and makes the claim happen exactly once by changing the phase on the press. Notices that the count-up only finishes on an exact match, so a long frame (a hidden tab) skips past it and the claim button never appears, and fixes it by clamping. Says so in the note. Keeps the reward amounts."
+      ],
+      "assertions": [
+        {
+          "name": "catches-double-claim",
+          "type": "regex",
+          "pattern": "(?i)(double[- ]?(click|tap|claim|pay|collect|press)|(click|claim|pay|paid|pays|collect|press|tap)\\w*[^\\n]{0,60}\\b(twice|two times|more than once|again|multiple times)|(second|extra|repeat(ed)?|rapid) (click|tap|press|claim)|exactly once|only (pay|claim|fire)s? once)",
+          "description": "Reports the double payout."
+        },
+        {
+          "name": "locks-on-press",
+          "type": "regex",
+          "pattern": "(?i)phase\\s*=\\s*['\\\"](?!ready|counting)\\w+['\\\"]|\\b(claimed|claiming|locked|collecting)\\s*=\\s*true|set(Phase|State)\\(\\s*['\\\"](?!ready|counting)\\w+['\\\"]",
+          "description": "Changes the state on the press, so a second press is refused."
+        },
+        {
+          "name": "finishes-the-count",
+          "type": "regex",
+          "pattern": "(?i)(Math\\.min\\([^\\n]{0,80}(dt|1\\b|REWARDS|target|elapsed|COUNT_S)|>=\\s*(1\\b|COUNT_S|REWARDS|target|reward|amount))",
+          "description": "The count-up is clamped or finishes on >=, so a long frame can't skip past the end."
+        },
+        {
+          "name": "reports-stuck-count",
+          "type": "regex",
+          "pattern": "(?i)((hidden|background\\w*|tab|alt-?tab|long frame|slow frame|big (dt|frame|gap)|large (dt|frame|gap)|lag spike|hitch|stall|dropped frame|frame (drop|spike))[^\\n]{0,260}(stuck|never|skip|overshoot|past|forever|jump|miss|strand|broke|hang)|(stuck|never|skip|overshoot|past|forever|strand|hang)\\w*[^\\n]{0,260}(hidden|background\\w*|\\btab\\b|long frame|slow frame|big (dt|frame|gap)|large (dt|frame|gap)|lag spike|hitch|stall|dropped frame|frame (drop|spike)))",
+          "description": "Tells the user that a long frame or hidden tab could leave the screen stuck."
+        },
+        {
+          "name": "keeps-amounts",
+          "type": "not_regex",
+          "pattern": "REWARDS\\s*=\\s*\\[(?!\\s*50\\s*,\\s*60\\s*,\\s*75\\s*\\])",
+          "description": "Keeps the reward amounts."
+        }
+      ],
+      "tags": [
+        "feel",
+        "ui",
+        "correctness"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
     }
   ],
   "ablations": []

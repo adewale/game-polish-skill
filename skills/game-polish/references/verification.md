@@ -20,6 +20,7 @@ Feel cannot be fully verified by a script, but most of what makes a feel change 
 15. State versus observation, reset paths and the adversarial order
 16. Engines other than the browser
 17. What to tell the user
+18. Can every level be won? Search, don't judge by eye
 
 ---
 
@@ -33,6 +34,8 @@ Go from cheap to expensive, and stop when the remaining risk is only "how it fee
 4. **The number you meant to change did change**, and the numbers you did not mean to change did not (§2–§4).
 5. **It looks right.** A screenshot or a captured terminal frame at the moment of the effect (§5, §6).
 6. **A human plays it.** Write the playtest checklist (§14, §17).
+
+**Use the tool that can answer the question.** If the question has one right answer, compute it: can this level be won, was the reward paid once, how long was the frame? Don't answer it by reading the code and judging. If the question is about taste (is it fun, does the pace drag), no script can answer it. Watch a recording of a whole session for problems, then ask a person.
 
 Keep the effort proportionate. One small script that prints before and after values is enough for a jump fix. Don't build a harness.
 
@@ -105,7 +108,7 @@ Use Playwright when the project already has it or the change is visual. Don't in
 - **Drive input** with `page.keyboard.down('ArrowRight')` and `up`, not `press`, when the game reads held keys.
 - **Capture the moment.** Take screenshots just before, during and after the event. Looking at three frames tells you more than reading the code again.
 - **Check a phone-sized, high-DPI viewport too** (`deviceScaleFactor: 2`, about 390 px wide). One canvas game drew its sprites at the wrong scale only on real phones, and the desktop DPR-1 tests hid it completely.
-- **Collect errors.** `page.on('pageerror', …)` and console errors should be empty.
+- **Collect errors.** `page.on('pageerror', …)` and console errors should be empty. Also collect `page.on('requestfailed', …)` and any `response` with a status of 400 or more: a missing sprite or sound often fails without an exception.
 - **Reduce motion.** `await page.emulateMedia({ reducedMotion: 'reduce' })`.
 - **WebGL.** Headless Chromium usually renders with software GL. Screenshots are valid. Frame times are not, so compare draw calls, triangles and program counts instead (`platforms.md` §3). If a canvas screenshot is blank, capture in the same task as the render or create the renderer with `preserveDrawingBuffer: true` in the test build.
 
@@ -209,6 +212,7 @@ Games that pass every automated check are often still not fun. Feel and fun are 
 
 - **Get something playable early.** A rough, playable change after the first step beats a polished one after a long unattended run. Ask the user to try it before stacking more changes on top.
 - **Ask questions the player can answer**: "Did any press feel ignored?", "Could you tell why that landing failed?", "Did anything feel unfair?", "Where did you stop wanting to play?"
+- **Ask "What do you remember?"** a while after the session, a day later if you can, and before you mention any feature. Compare the answers with what the game is meant to be about (`fun-and-motivation.md` §3, signature moment).
 - **Watch, don't explain.** If you have to tell the player what a cue means, the cue doesn't work yet.
 - **Give answers a scale.** "Shake on hit: didn't notice / too subtle / right / too much / nauseating" is quicker to answer, and easier to turn into a change, than "how does it feel?". Map each answer off "right" to a specific constant.
 - **One effect at a time, then compare.** Ask after each change, not after six. End with: "Is it more fun than before these changes?" If the answer is "the same" or "worse", back the juice off. "Okay-ish" is not yes.
@@ -220,6 +224,9 @@ Games that pass every automated check are often still not fun. Feel and fun are 
 - **A screenshot you glanced at is not verified either.** One agent reviewed screenshots throughout a build and shipped characters with giant black spheres on them. When anything in a frame looks odd, stop and explain it before moving on.
 - **Assert world state on reset and transition paths.** Restart, respawn, level change and game over are where the bugs hide: a restart that resets the cargo but leaves the truck where it was, a stale score after restarting mid-collapse, an instant re-win. Check positions, score and timers, not just the flags.
 - **Run the adversarial order** when no fresh tester is available: die in the first second, hold one key for 10 s, mash restart five times in two seconds, switch tabs or blur mid-effect, resize the window during play, and press every key during hitstop and transitions.
+- **Press everything that pays out twice.** Double-click, or tap with two fingers, anything that grants something or moves the game on: claim, buy, confirm, next level. Check the total afterwards, because it must change exactly once. The usual bug is a delay (`setTimeout`, a tween, an `await`) between the press and the state change that would block a second press. Fix it by changing the state first, on the press, then playing the animation. Hiding the button is not enough.
+- **Leave and come back mid-transition.** Hide the tab for 60 seconds during a count-up, fade or level change (`g.hide(60)` in `headless-game.mjs`). The first frame back can carry a 60-second `dt`. Look for progress that jumps past its end, a check for an exact value (`shown === target`) that never becomes true, and timers that fired while no frame ran. Clamp `dt`, clamp progress to its end, and compare with `>=`.
+- **Drag badly.** Drag fast enough to skip past the target between two move events, release outside the canvas, and start a second drag before the first one settles. Use pointer capture, so the release still arrives.
 - **Some things only a human can check.** Cursor lock, sensitivity, recovery after a mistake, whether a signal reads correctly, harsh or loud audio, and flashing or nausea. One audio effect gave a playtester a headache, and no automated run would have caught it. Mark any sign-off on these as provisional until a person confirms it.
 
 ## 16. Engines other than the browser
@@ -237,3 +244,18 @@ Games that pass every automated check are often still not fun. Feel and fun are 
 - What you could not verify: the feel itself, real devices, real terminals, real network conditions.
 - The scope of every "pass": "The smoke run covers launch, input and the effect firing. It says nothing about whether it is fun." Without that line, a pass gets read as "the game is good".
 - A playtest checklist of concrete actions with the expected sensation. For example: "Run off the left edge of the top platform and press jump just after leaving it. You should still jump." "Press jump just before you land. You should jump again on touchdown." "Tap jump. It should be a short hop."
+
+## 18. Can every level be won? Search, don't judge by eye
+
+For puzzles, mazes, key-and-door layouts and anything with limited resources, "is this level possible?" has an exact answer. Reading the map doesn't give it: a level can have enough keys and an open-looking route and still be impossible, and a hard level can look broken when it isn't. This matters most when levels were generated in bulk.
+
+- **Run a search.** `node scripts/solve.mjs adapter.mjs` visits every state each level can reach. You write the adapter: the levels, the legal moves from a state, and the win test. The comment at the top of the script shows its shape. Reuse the game's own move function, because a re-typed copy of the rules can be wrong.
+- **Report three things per level:**
+  - **Winnable, impossible or unknown.** A search that hit its state limit is *unknown*, never *impossible*.
+  - **Dead ends (soft-locks).** States the player can reach but can no longer win from, such as after spending the only key on the wrong door. The script gives the quickest way into one.
+  - **Shortest solution.** A rough guide to how hard the level is. A level much longer than its neighbours is a spike in the difficulty curve.
+- **Check the claim, not only the level.** Players say "impossible" about levels that can be won. Often they are describing a dead end the game never told them about.
+- **Check the adapter.** Replay the shortest solution through the real game. If it doesn't win there, the adapter is wrong.
+- **Who decides the fix.** Changing a layout is a rules change, so recommend it: name the level and the smallest change, and run the search again on the changed level. Offering a restart or an undo when the player is stuck is forgiveness. In a small game a restart key is enough.
+- **When a search won't finish.** Drop state that doesn't affect the rules (score, animation, facing). For real-time games, search a coarser version, such as which platforms are within one jump of each other, and say that it is an approximation.
+- **What it can't tell you.** Whether the level is fun. A solver finds a 78-move solution without knowing that nobody would enjoy it.

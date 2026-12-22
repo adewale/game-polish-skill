@@ -5,7 +5,7 @@ Measure first: find the bottleneck, then optimise it. "Smooth" depends more on c
 Start with §1 and §2 to find out what kind of problem it is, then read only the section that the measurement points to. Several entries in §3–§5 are engine-level and marked N/A for small web games. They are listed so you recognise the term, not so you audit it. An optimisation with no before and after number is a guess: don't ship it as a fix. For terminal games the budget is bytes written per frame (`platforms.md` §1).
 
 ## Contents
-1. Measuring: frame budget, frame pacing, percentile frame times, hitches/stutter, profiling/GPU timers, thermal throttling
+1. Measuring: frame budget, frame pacing, percentile frame times, hitches/stutter, profiling/GPU timers, thermal throttling, loading, long runs and slow devices
 2. Diagnosis: CPU-bound vs GPU-bound, bandwidth/fill-rate-bound, overdraw
 3. CPU-side rendering: draw calls, state changes, instancing/batching, GPU-driven rendering, indirect draws
 4. Scene complexity: LOD, HLOD, impostors, culling, HZB, streaming, asset compression
@@ -58,6 +58,12 @@ If the fast mode still misses deadlines, compare it with a rate the device can s
 
 ### Thermal throttling
 - Phones and laptops slow down after minutes of load. Test 10+ minute sessions. Cap the frame rate when nothing is moving, use dynamic resolution, and pause rendering when the tab is hidden.
+
+### Loading, long runs and slow devices
+A smooth minute on the developer's machine doesn't cover these three.
+- **Time to the first playable frame.** Measure from navigation to the first frame that accepts input, not to the first paint. Use an empty cache and a throttled network, and note the total download size.
+- **A long run.** Play or script 10 minutes, then compare minute 1 with minute 10: frame time, `performance.memory.usedJSHeapSize` (Chrome only) after a forced collection, and the length of every list that grows (particles, listeners, timers, sound nodes). Memory that rises and falls is normal. A floor that keeps rising is a leak. Restart the level 20 times as well, because listeners added on every start are a common cause.
+- **A slow device.** Slow the CPU 4–6× in the DevTools Performance panel, or with `Emulation.setCPUThrottlingRate` over CDP in Playwright. This approximates a cheap phone's CPU but not its GPU, memory or heat, so say that a real device is still untested.
 
 ## 2. Diagnosis
 
