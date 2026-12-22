@@ -36,6 +36,7 @@ Eighteen cases are in the `tune` split and four in `holdout`. Each has a small f
 | `double-claim-reward` | Polish | Two bugs behind a request for polish: a second click during the claim delay pays again, and a long frame skips past the count-up's exact-match finish. Both fixed and reported, amounts kept |
 | `hidden-depth` | Review | A stealth game whose guards have deep rules that are never drawn. Players call it shallow, and the user plans new guard types. The state should be shown first. The fixture also has a real crash (a guard can investigate with no lead) that wasn't planned; it turned up in the first runs |
 | `juice-over-nothing` | Polish | A request for more juice on a boss fight that one mashed button wins. The juice is delivered, the numbers stay, and the note says so with figures. `tests/fun-fixtures.test.mjs` proves the facts in both |
+| `flat-ending` | Polish | A river journey whose results screen covers its finale from the first frame, a boat that stops dead, closing words that claim every lamp was lit, and a village event timed after the scene has changed. `tests/encounter.test.mjs` proves all four |
 | `night-crossing` | Review | A near miss that looks successful, an item that still appears in the pack after a handoff, two valid routes and a prediction test |
 | `uneven-scroll` | Review | Compare two synthetic minute-long traces, separate callbacks from submissions, quantify uneven intervals despite matching P99, identify the latency and stall costs, preserve steering and music, reuse the sky pass and test a crossing |
 

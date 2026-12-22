@@ -19,7 +19,7 @@ The vocabulary comes from [Ziwen Xu's game dev term list](https://x.com/ziwenxu_
 
 ### When the parts work but the game still feels flat
 
-[Polishing an encounter](skills/game-polish/references/encounters.md) gives six questions to try in a playable build. For example, compare doing nothing, a deliberate move, the closest miss and the same move in different circumstances. Does the player know who has the object, what it costs to use and what will change further down the road? The skill separates feedback fixes from proposed changes to the rules.
+[Polishing an encounter](skills/game-polish/references/encounters.md) gives seven questions to try in a playable build. For example, compare doing nothing, a deliberate move, the closest miss and the same move in different circumstances. Does the player know who has the object, what it costs to use and what will change further down the road? The skill separates feedback fixes from proposed changes to the rules.
 
 ## Layout
 
@@ -28,7 +28,7 @@ skills/game-polish/
   SKILL.md                         workflow, symptom index, scoping rules
   references/game-feel.md          input forgiveness, movement curves, impact, camera, animation, aim, telegraphing
   references/diagnosis.md          rules, controls or feedback? tests for boring, shallow, unfair
-  references/encounters.md         competing uses, handoffs, world, journey and subtraction
+  references/encounters.md         competing uses, handoffs, world, journey, subtraction, set pieces and endings
   references/fun-and-motivation.md loops, systems, motivation, communication, world
   references/responsiveness-and-interface.md
   references/multiplayer-and-correctness.md  netcode models, transport, concurrency, determinism, verification
@@ -40,6 +40,7 @@ skills/game-polish/
   references/verification.md       checking feel, netcode and perf changes without hands on the controls
   scripts/frame-pacing.mjs         measure cadence deviations and long gaps from a draw trace
   scripts/solve.mjs                search a puzzle level's states: winnable, impossible, dead ends
+  scripts/encounter.mjs            play one encounter many times with late reactions: how often caught, by what
   scripts/headless-game.mjs        run a single-file canvas game in Node with fake canvas, clock and keys
 evals/                             shared-benchmark manifest, fixtures, oracles (see evals/shared-harness.md)
 scripts/                           CI checks: install boundary, frontmatter, vocabulary coverage
@@ -52,6 +53,19 @@ Copy `skills/game-polish` into your agent's skills folder. For Claude Code that'
 ## Eval results
 
 [skill-eval-harness](https://github.com/adewale/skill-eval-harness) 0.6.0, `claude-sonnet-5-5`. Graders are deterministic and read the answer text (see [`evals/shared-harness.md`](evals/shared-harness.md)).
+
+### Unreleased: set pieces, endings and time to react (2026-12-22), 1 new `tune` case, 3 runs per arm
+
+Run on `claude-sonnet-5-6`, so don't compare it with the figures below. Only the new case was run.
+
+| Case | Without | With |
+|---|---|---|
+| `flat-ending` | 67% (10 of 15 checks) | **100%** (15 of 15) |
+
+- **Sonnet finds the main fault either way.** All 6 runs saw that the results screen hides the finale, and all 6 corrected the closing words. With the skill, every run also let the player skip the longer ending (3 of 3 against 0 of 3), eased the boat to a stop (3 against 2) and noticed an event set for after its scene ends (3 against 2).
+- **Three graders were fixed after the runs,** for both arms. “An early press can't skip” had counted as offering a skip.
+- **The case was written alongside the advice,** so it shows that the advice is followed, not that it generalises.
+- **`encounter.mjs` was tried on one extra question**, whether slow reactions explain a stealth game's catches (3 runs per arm, not in the suite). Every run in both arms gave the right answer, that slowing the guards isn't the fix. Two of 3 runs with the skill compared reaction delays, and none without it did. The tool added evidence, not a different verdict.
 
 ### Unreleased: rules, controls or feedback? (2026-12-22), 2 new `tune` cases, 3 runs per arm
 

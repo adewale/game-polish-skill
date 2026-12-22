@@ -4,6 +4,13 @@ All notable changes to the game-polish skill are documented in this file.
 
 ## Unreleased
 
+From how two finished games, a downhill ride and a side-scrolling shooter, handle their big moments and their endings.
+
+- Added `encounters.md` §7: what to write down before adding effects to a set piece or an ending, what a set piece needs before and after it, and how to check that an ending can be reached, watched and left.
+- Added `scripts/encounter.mjs` and `verification.md` §19. It plays one encounter many times with players who see the screen 0, 200, 300 or 450 ms late, and reports how often each is caught, by what and when. It keeps a late view separate from infrequent decisions, reports crashes apart from catches, and gives a 95% interval.
+- Added symptom rows for endings and big moments, and pointed "unfair" at the new check.
+- Added the `flat-ending` tune case and `tests/encounter.test.mjs`, which checks the runner against a danger whose answer can be worked out by hand.
+
 From Raph Koster's essays, talks and comments, with published criticism of his theory as a counterweight.
 
 - Added `references/diagnosis.md`: whether a complaint comes from the rules, the controls or the feedback. Six quick tests (hidden depth, mash, same tactic, strip, macro, reward path), three kinds of "boring", three kinds of "too hard", a second kind of "unfair", four questions for every action, how juice goes wrong and what polish can break.

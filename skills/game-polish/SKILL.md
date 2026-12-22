@@ -56,7 +56,7 @@ Start from the **symptom index** below when the user reported a symptom. Otherwi
 |---|---|---|---|
 | Game feel and juice | `references/game-feel.md` | The player directly controls something | Pure menus or turn-based text |
 | Fun and motivation | `references/fun-and-motivation.md` | "Boring", retention, level design, onboarding | Tech or perf tasks |
-| Encounters and world | `references/encounters.md` | "It doesn't gel", unreadable interactions, decorative systems, a weak sense of journey | Isolated technical fixes |
+| Encounters and world | `references/encounters.md` | "It doesn't gel", unreadable interactions, decorative systems, a weak sense of journey, set pieces and endings | Isolated technical fixes |
 | Responsiveness and interface | `references/responsiveness-and-interface.md` | Menus, HUD, loading, perceived lag, accessibility | — |
 | Multiplayer and systems correctness | `references/multiplayer-and-correctness.md` | Networking, shared state, concurrency, determinism, correctness tests for any sim | Single player with trivial state |
 | Performance | `references/performance.md` | Stutter, low fps, battery, big scenes, mobile | Small games well under budget |
@@ -131,7 +131,7 @@ A polish pass is judged by whether the user's game got better, not by whether it
 Read `references/verification.md` §1 for the order of checks. The short version:
 
 1. Make sure it still parses, builds and passes the existing tests.
-2. Measure the thing you changed, before and after, in a headless run: jump height and air time, time to top speed, correction size, frame time. One small script is enough. For a single-file browser game, `scripts/headless-game.mjs` runs it in Node with a fake canvas, clock and keyboard (`node scripts/headless-game.mjs game.js` is a smoke test, and `verification.md` §2 shows how to measure with it). For a puzzle, `scripts/solve.mjs` proves whether each level can be won and finds dead ends (`verification.md` §18).
+2. Measure the thing you changed, before and after, in a headless run: jump height and air time, time to top speed, correction size, frame time. One small script is enough. For a single-file browser game, `scripts/headless-game.mjs` runs it in Node with a fake canvas, clock and keyboard (`node scripts/headless-game.mjs game.js` is a smoke test, and `verification.md` §2 shows how to measure with it). For a puzzle, `scripts/solve.mjs` proves whether each level can be won and finds dead ends (`verification.md` §18). For "is this fight fair?", `scripts/encounter.mjs` plays one encounter many times with players who react late and reports how often they are caught (`verification.md` §19).
 3. Look at the output if you can (screenshot, terminal frame capture).
 4. Say plainly what you could not verify. Feel needs hands on the controls.
 
@@ -222,7 +222,7 @@ For a large pass, split by area (one subsystem or set of files per agent, each i
 | "I pressed it and nothing happened", "it eats my inputs" | `game-feel` §1: input buffering, jump buffering, coyote time. §5: animation cancelling. `platforms` for key-up and key-repeat traps. `multiplayer` §2: input-to-photon latency |
 | "Hits feel weak", "no impact", "lifeless" | `game-feel` §3: hitstop, impact frame, screen shake/trauma, feedback layering. §5: squash and stretch. `audio`: randomized variation |
 | "Slippery", "sluggish", "on ice" | `game-feel` §2: acceleration, deceleration/friction, air control, momentum preservation. §6: turn rate |
-| "Cheap death", "unfair" | `diagnosis` §4: what does a failure rule out? `game-feel` §7: readability/telegraphing. §1: ledge forgiveness, corner correction. `fun-and-motivation` §1: difficulty curve |
+| "Cheap death", "unfair" | `diagnosis` §4: what does a failure rule out? `game-feel` §7: readability/telegraphing. §1: ledge forgiveness, corner correction. `verification` §19: is there time to react? `fun-and-motivation` §1: difficulty curve |
 | "Can't see what's coming", "motion sick" | `game-feel` §4: camera lead, camera damping. `responsiveness-and-interface` §2: accessibility (motion comfort) |
 | "Shallow", "random", "make it juicier", "needs more content" | `diagnosis` §§1–2: is there a decision, and can the player see it? §5: four questions for every action |
 | "Boring", "samey", "nothing to do" | `diagnosis` §3: which kind of boring. `fun-and-motivation` §1: core loop, meta loop, pacing. §3: variable reward, risk vs reward, meaningful choice |
@@ -230,6 +230,7 @@ For a large pass, split by area (one subsystem or set of files per agent, each i
 | "I can see the label, how do I use it?", "I thought I got it" | `encounters` §2. Check who holds the object and the exact point of commitment. Compare a near miss with a success |
 | "Empty", "just a backdrop", "the scale feels off" | `encounters` §§4–5. Trace one dependency, compare scale across views and check what the player can predict |
 | "Too much going on", "I can’t tell the versions apart" | `encounters` §6 and `production-and-quality` A/B captures. Subtract a competing cue and name the comparison |
+| "The ending is a let-down", "the big moment doesn't land", "it just stops" | `encounters` §7. Before adding effects, write down when it peaks, what triggers it, how long until a menu covers it and whether its words are true |
 | "This level is impossible", "I got stuck" | `verification` §18: search the level for a solution and for dead ends before you believe it or deny it |
 | "I got the reward twice", "it broke when I clicked fast", "it broke when I came back to the tab" | `verification` §15: the adversarial order. `multiplayer` §3: idempotency. `platforms` §5: background tabs |
 | "Forgettable", "like every other game" | `fun-and-motivation` §3: signature moment. `encounters` §1 |

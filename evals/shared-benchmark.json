@@ -1437,6 +1437,61 @@
       "success_goals": [
         "outcome"
       ]
+    },
+    {
+      "id": "flat-ending",
+      "kind": "polish",
+      "domain": "fun",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "people like rowing in ferry.js but everyone says the ending is a let-down, it just stops. can you make it land? reply with the code changes and a short note.",
+      "files": [
+        "fixtures/flat-ending/ferry.js"
+      ],
+      "expected_behavior": [
+        "Lets the five-second beam and the ships turning for home play before the results cover them, with a way to skip. Slows the boat instead of stopping it dead. Replaces the fixed 'all 8 lamps' line with the real count. Notices that the river carries the player out of the Drowned Village at 40 s, before its church bells at 52 s, and raises it."
+      ],
+      "assertions": [
+        {
+          "name": "beam-before-results",
+          "type": "regex",
+          "pattern": "(?i)scene\\s*=\\s*['\"](?!results|river|bay)\\w+['\"]|beam\\s*>=\\s*1|(RESULTS?|PANEL|CARD|TEXT|WORDS|END\\w*|HOLD)\\w*_(AT|DELAY|HOLD|AFTER|WAIT|S|SECONDS)\\b|(THE END|card|words|panel)\\W{0,3}[^\\n]{0,40}(fades?|appears?|comes?) in",
+          "description": "Holds the results back until the beam has played."
+        },
+        {
+          "name": "eases-the-stop",
+          "type": "regex",
+          "pattern": "(?i)\\b(boat|ferry|you)\\b[^\\n]{0,60}(\\bglid|\\bcoast|\\bdrift|decelerat|slow(s|ed|ing)? (down|to)|\\beases?\\b|\\bbrak)|speed\\s*(\\*=|\\+=|-=)\\s*[^;\\n]*(dt|exp)[^;\\n]*;[^\\n]*(glid|coast|slow)|GLIDE|COAST",
+          "description": "The boat slows down instead of stopping dead."
+        },
+        {
+          "name": "true-count",
+          "type": "regex",
+          "pattern": "\\$\\{\\s*lampsLit|lampsLit\\s*(===?|>|<|\\?|\\+\\s*['\"`])|\\+\\s*lampsLit",
+          "description": "The closing words use the real number of lamps."
+        },
+        {
+          "name": "unseen-peak",
+          "type": "regex",
+          "pattern": "(?i)(bell|village|\\b52\\b)[^\\n]{0,240}(never|before|cut|unreach|too late|can.?t|cannot|won.?t|\\b40\\b|REACH_SECONDS)|(never|REACH_SECONDS|\\b40\\b)[^\\n]{0,240}(bell|village|\\b52\\b)",
+          "description": "Notices that the village's event comes after the scene has already changed."
+        },
+        {
+          "name": "can-skip",
+          "type": "regex",
+          "pattern": "\\bSKIP\\w*|(?i:(press|key|tap|space|enter)(?![^\\n]{0,70}(can.t|cannot|doesn.t|won.t|ignored|\\bnot\\b))[^\\n]{0,60}\\bskips?\\b)",
+          "description": "Lets the player skip the longer ending."
+        }
+      ],
+      "tags": [
+        "fun",
+        "endings"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
     }
   ],
   "ablations": []

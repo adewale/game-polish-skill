@@ -10,6 +10,7 @@ Use the question closest to the complaint. Follow one action in a playable build
 4. Who else relies on this?
 5. Does the journey make sense at playing scale?
 6. What can we remove, and how would we know?
+7. Does the big moment land, and does the ending end?
 
 ## 1. What survives the genre?
 
@@ -92,3 +93,39 @@ If every version confuses people, test what the versions share. Before comparing
 For comparison, use a single labelled pair or short matched clip. Say whether you are comparing different mechanics or treatments of the same one, what stayed fixed, and what each version costs. Show the approach, the commitment and the consequence. A contact sheet can show coverage. It cannot settle a timing question. Keep the chosen version as the baseline. If a rejected study got one thing right, name it, bring just that detail into the real game and replay the same route.
 
 Before the second attempt, ask **“What do you expect will happen if you change one thing?”** Watch which change the player tries unprompted. A wrong prediction is useful evidence about a cue. Voluntarily trying a new approach tells you something a completion time cannot.
+
+## 7. Does the big moment land, and does the ending end?
+
+**Prompt.** “What did I do that caused this, did I get to watch it, and what is different now?”
+
+Most big moments fail in their timing or their cause, not for lack of effects. Before you add any, run the game up to the moment and write these down with numbers:
+
+| Write down | What goes wrong |
+|---|---|
+| When the place or fight peaks, and when the player leaves it | A timer moves the player on first. If the peak is at 52 s and the scene changes at 40 s, nobody has ever seen it |
+| What starts the payoff: the player's act, or a clock | It celebrates something the player didn't do. Elapsed time never proves a win |
+| How long the payoff lasts, and how long until a menu, score or fade covers it | The results panel opens on the frame the player wins |
+| Speed and camera on the last moving frame, and one frame later | The player goes from full speed to nothing, or the camera cuts |
+| What the closing words claim, and what the state says | “You saved all eight” is fixed text |
+
+**A set piece needs a before and an after.** Follow one through approach, warning, event, aftermath and rest.
+
+- Show the ordinary state first. A flood means something if the player has seen the dry street. A giant is large beside a door the player knows the size of.
+- Teach each danger alone, then combine them. Repeat a rhythm the player has already learned instead of inventing one for the climax.
+- Drive it from what really happens in the game. The guns the player destroyed fall silent, and the ones they missed keep firing. If a cutscene shows the same picture either way, their part in it is lost.
+- Leave by the peak, not by the clock. Let the scene end after its strongest passage and a quiet one, with a longer time limit as a fallback.
+- Leave something changed that the player can see on the way out, or later.
+- Hold back elsewhere. If every place gets a climax, none of them is one. Quiet before the event and after it is part of the event.
+
+**An ending has to be reached, watched and left.**
+
+- **Reached.** Play from every starting point: once with no input, once playing well, once badly. Look for loops, skip keys and optional forks that avoid the ending, and note how long it takes to arrive. An ending behind full completion is one most players never see.
+- **Watched.** Slow the player down over a second or two instead of stopping them. Let the world and the character react before any menu appears, and let a fresh key press skip the wait. A key still held from play shouldn't count.
+- **True.** Recap what this player did, counted from the state, with each place counted once.
+- **In character.** An ending can be quiet. If the story is about loss or distance, an emptying screen and near silence may say more than fireworks.
+- **Left.** Offer one obvious way on. Then try every other door: continue, retry, reload during the finale, and jumping straight to the last level. The sky, weather, music and progress should still be the ones the ending left.
+- **Losing is an ending too.** Name what hit the player. Make the way back short, and skip introductions they have already watched.
+
+Waiting for a reaction to finish, easing a stop and correcting the words are presentation, so do them. Changing how long a level lasts, what triggers the win or which route leads there is the designer's call. Say what you measured and recommend it.
+
+In code, find the line that declares the win and read everything that happens in that same frame.

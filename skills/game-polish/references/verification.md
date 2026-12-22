@@ -21,6 +21,7 @@ Feel cannot be fully verified by a script, but most of what makes a feel change 
 16. Engines other than the browser
 17. What to tell the user
 18. Can every level be won? Search, don't judge by eye
+19. Is there time to react? Play one encounter many times
 
 ---
 
@@ -262,3 +263,25 @@ For puzzles, mazes, key-and-door layouts and anything with limited resources, "i
 - **Who decides the fix.** Changing a layout is a rules change, so recommend it: name the level and the smallest change, and run the search again on the changed level. Offering a restart or an undo when the player is stuck is forgiveness. In a small game a restart key is enough.
 - **When a search won't finish.** Drop state that doesn't affect the rules (score, animation, facing). For real-time games, search a coarser version, such as which platforms are within one jump of each other, and say that it is an approximation.
 - **What it can't tell you.** Whether the level is fun. A solver finds a 78-move solution without knowing that nobody would enjoy it.
+
+## 19. Is there time to react? Play one encounter many times
+
+“Unfair” is often a claim about time: the danger arrived before anyone could respond. You can test that part. `node scripts/encounter.mjs adapter.mjs` plays one encounter 100 times for each of four players. One reacts at once. The others see the screen 200, 300 or 450 ms late, with some variation. It reports how often each is caught, by what and how far in. The comment at the top of the script shows the adapter you write.
+
+| Result | What it suggests |
+|---|---|
+| Nobody is caught much | There is time to react. If people still complain, they may not notice the cue or know what it means |
+| Slow players are caught, the one with no delay isn't | The warning is too short, or too much happens at once. Lengthen the warning, move the cue earlier or make it easier to spot |
+| Even the player with no delay is caught | Reaction time isn't the main cause. The danger is hidden, there is nowhere safe, or your policy plays badly |
+| Runs crash | A policy with a goal reaches states that random input doesn't. Fix the crash first |
+
+- **Delay what the player sees, not how often they decide.** A bot that re-plans every 300 ms but reads the current state has no reaction delay. It just steers coarsely. Keep the two apart, or you will blame the warnings for bad steering.
+- **Only pass in what is drawn or heard.** Then add one hidden value, such as a guard's mood, and run again. The difference is an estimate of what showing it would be worth, for a player who understands it.
+- **Vary the start.** A hundred identical attempts are one attempt.
+- **Trust the differences, not the percentage.** The policy is your guess at sensible play. On one stealth game, three reasonable policies were caught 5%, 29% and 34% of the time with no delay at all. So don't report “34% of players get caught”. Report how the rate moves between rows, or between two versions of the game, and check that a second policy agrees.
+- **Watch one run before you trust the table.** A bot stuck on a wall looks like an unfair game.
+- **Compare versions with the same seeds and policy**, and read the interval. Ten runs can't separate 20% from 40%.
+- **Reacting to something expected takes roughly 200–350 ms** in laboratory tasks, and choosing between responses adds about 100–300 ms. A new player, a phone or a busy screen adds more. A player who has learned the pattern acts before the cue.
+- **Report it as simulated players.** This shows whether there is time. Whether people notice the cue, understand it or enjoy the fight needs people (§14).
+
+Changing warning times, speeds or damage is a balance change. Recommend it with both tables unless the user asked for it.
