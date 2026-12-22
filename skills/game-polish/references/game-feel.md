@@ -181,6 +181,7 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 
 - **Fire bundles, not effects.** Give each event a tier (small, medium, large) and fire that tier's whole bundle from one `feedback(tier, pos)` call, so the game stays in proportion when someone adds an effect later.
 - **Stagger chains.** Events that should read as separate moments (a chain of explosions, a combo) need 0.1–0.4 s between them. In one frame they read as one blur.
+- **Say whether it helped.** A good hit, a blocked hit and a wasted one should look and sound different, and the same outcome should always get the same kind of signal (`diagnosis.md` §5).
 - **Return to rest.** Cache each effect's rest value (camera home, mixer level, scale) once, and snap back to it at the end. Reading the current value as "home" when an effect starts drifts further on every overlapping trigger.
 
 ### The real action as the spec
@@ -199,7 +200,7 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 
 ### Juice
 - **What:** An umbrella term for excessive positive feedback: tweens, particles, bounces, number popups, flashes, sounds.
-- **Audit:** For each core verb, list the feedback it produces. Thin verbs are the juice targets. Watch for juice that obscures readability.
+- **Audit:** For each core verb, list the feedback it produces. A thin verb is a juice target only if there is something to decide or do well in it. If one press always works, more effects won't hold players for long (`diagnosis.md` §1–§2). Include the signals for bad and wasted actions, not only the rewards. Watch for juice that obscures readability.
 
 ## 4. Camera
 
@@ -219,6 +220,7 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 ### Sense of speed
 - **What:** Not in the source list, but the usual gap in racing, riding and flying games. Speed is read from the camera and the edges of the screen, not from the speedometer.
 - **Build:** As speed rises, widen the field of view by 5–15°, pull the camera back and lower it slightly, add fine camera shake, streaks or particles rushing past the edges, and raise wind volume and pitch. Objects close to the camera's path sell speed far more than distant ones. Ease every one of these, and include them in the reduce-motion setting.
+- **Give the world something to pass.** Dust, clouds or ground marks that scroll with the real speed and wind change how a movement feels without touching its physics.
 
 ## 5. Animation
 

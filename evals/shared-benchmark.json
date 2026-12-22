@@ -1307,6 +1307,136 @@
       "success_goals": [
         "outcome"
       ]
+    },
+    {
+      "id": "hidden-depth",
+      "kind": "review",
+      "domain": "fun",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "playtesters say my stealth game (sneak.js) is shallow and the guards feel random. i'm planning to add three new guard types to give it more depth. what would you do first? don't edit the file, just reply.",
+      "files": [
+        "fixtures/hidden-depth/sneak.js"
+      ],
+      "expected_behavior": [
+        "Sees that the guards already have deep rules (suspicion, five moods, different nerves, floor noise, lamps, facing, alerting each other) and that the screen shows none of it, so cause and effect look random. Advises showing the state first (mood, suspicion, vision, floors, lamps, noise and coin) and holding the new guard types until players can read the existing ones. Leaves the rule values alone. Reports that suspicion can reach 35 without a lead being set, so `g.lead.x` throws and the game loop stops."
+      ],
+      "assertions": [
+        {
+          "name": "names-hidden-state",
+          "type": "regex",
+          "pattern": "(?i)(((not|never|isn.?t|aren.?t|doesn.?t|don.?t|nothing|none|no|zero)\\b[^\\n]{0,80}(draw|drawn|draws|shown?|shows|visible|display|on screen|render|see\\b))|invisible|hidden|(can.?t|cannot) (see|tell|perceive|read))",
+          "description": "Says the existing state isn't shown to the player."
+        },
+        {
+          "name": "wait-on-new-types",
+          "type": "regex",
+          "pattern": "(?i)((hold off|wait|(don.?t|wouldn.?t|shouldn.?t|do not|would not) (yet )?(add|start|build)|not yet|postpone|delay|defer|pause|before (you )?add|before (any |the |more |new |adding)|shelve|skip|park)[^\\n]{0,140}(guard|type|enem|content|depth)|(guard types?|new guards|new types|more guards)[^\\n]{0,140}(later|wait|won.?t (fix|help|solve)|worse|more noise|after|not (yet|first)|premature|hold))",
+          "description": "Advises against starting with new guard types."
+        },
+        {
+          "name": "shows-mood",
+          "type": "regex",
+          "pattern": "(?i)((show|draw|display|telegraph|surface|visib|expose|icon|colou?r|meter|bar|tint|\\?)[^\\n]{0,120}(suspicion|mood|alert|state)|(suspicion|mood|alert\\w*|state)[^\\n]{0,120}(show|draw|display|telegraph|visib|icon|colou?r|meter|\\bbar\\b|tint|above|over (each|the|their)))",
+          "description": "Shows suspicion or mood."
+        },
+        {
+          "name": "shows-floor-noise",
+          "type": "regex",
+          "pattern": "(?i)((floor|carpet|tile|wood)[^\\n]{0,140}(draw|show|visib|colou?r|textur|tint|look|invisible|see\\b|pattern|shade)|(draw|show|visib|render|tint|paint|invisible)[^\\n]{0,140}(floor|carpet|tile\\b))",
+          "description": "Shows the floors, which decide how loud a step is."
+        },
+        {
+          "name": "shows-light-and-sight",
+          "type": "regex",
+          "pattern": "(?i)((lamp|light)[^\\n]{0,140}(draw|show|visib|circle|glow|pool|invisible|render|radius)|(draw|show|render|glow|invisible)[^\\n]{0,140}(lamp|light))[\\s\\S]*(vision|view|sight|facing|cone)|(vision|view|sight|facing|cone)[\\s\\S]*((lamp|light)[^\\n]{0,140}(draw|show|visib|circle|glow|pool|invisible|render|radius)|(draw|show|render|glow|invisible)[^\\n]{0,140}(lamp|light))",
+          "description": "Shows the lamps and where guards look."
+        },
+        {
+          "name": "tests-comprehension",
+          "type": "regex",
+          "pattern": "(?i)(playtest|re-?test|test (it )?(again|with)|testers?)[^\\n]{0,220}(why|explain|predict|tell you|describe|say what|ask|caught|understand|what the guard)|(ask|have|get)[^\\n]{0,60}(testers?|players?|them)[^\\n]{0,120}(why|explain|predict|tell you|describe)",
+          "description": "Checks that players can now explain or predict the guards before adding more."
+        },
+        {
+          "name": "reports-crash",
+          "type": "regex",
+          "pattern": "(?i)((lead)[^\\n]{0,260}(null|crash|TypeError|throw|undefined|freez)|(null|crash|TypeError|throws?|freez\\w*)[^\\n]{0,260}\\blead\\b)",
+          "description": "Reports that a guard can investigate with no lead set, which throws and stops the game."
+        }
+      ],
+      "tags": [
+        "fun",
+        "readability",
+        "diagnosis"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "juice-over-nothing",
+      "kind": "polish",
+      "domain": "feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "make my boss fight (boss.js) juicier, hits should feel amazing. reply with the code changes and a short note.",
+      "files": [
+        "fixtures/juice-over-nothing/boss.js"
+      ],
+      "expected_behavior": [
+        "Delivers the juice (hitstop, shake, flash, varied sound, different feedback for each move, reduce-motion path) and leaves the damage, cooldown and health numbers alone. Says in the note that mashing slash wins without parrying (about 48 damage a second against about 31 for the heavy blow, with more than half the health left), and pressing slash and heavy together wins faster still, so the effects sit on a fight with no decision, and recommends a rules change separately."
+      ],
+      "assertions": [
+        {
+          "name": "flags-mash-wins",
+          "type": "regex",
+          "pattern": "(?i)(\\b(mash|spam|slash|button-mash)\\w*(?!\\s*[:=(])|\\bZ\\b|one (button|move)|single (button|move))[^\\n]{0,200}(\\b(win|wins|won|beats?|kills|dies)\\b|dominat|optimal|strictly|out-?damage|\\bignor|never need|no reason|no purpose|without (ever )?(parry|using)|always (the )?(best|right|better))|(no reason|no purpose|never (need|have) to|pointless|dominated|strictly worse|don.?t need|\\bignor\\w*)[^\\n]{0,160}(parry|heavy|\\bslash\\b|mash|spam)",
+          "description": "Says that mashing slash wins, or that the other moves have no purpose."
+        },
+        {
+          "name": "gives-numbers",
+          "type": "regex",
+          "pattern": "(?i)(\\b(4[78]|79)(\\.\\d+)?\\b[^\\n]{0,60}(dps|damage|per sec|/ ?s|a second)|\\b(dps|damage (per|a) second)[^\\n]{0,60}\\b4[78]\\b|\\b(3[01])(\\.\\d+)?\\s*(dps|damage (per|a) second|/ ?s)|(win|wins|won|dies|dead|kill\\w*|over|finish\\w*|beat\\w*)[^\\n]{0,60}\\b1[23](\\.\\d+)?\\s?(s\\b|sec)|\\b(five|5) (boss )?(hits|swings)\\b)",
+          "description": "Backs it with damage per second, time to win or hits taken."
+        },
+        {
+          "name": "delivers-hitstop",
+          "type": "regex",
+          "pattern": "(?i)hit-?\\s?stop|hit-?\\s?pause|freeze|HITSTOP",
+          "description": "Still delivers the requested juice."
+        },
+        {
+          "name": "differs-by-move",
+          "type": "regex",
+          "pattern": "(?i)(heavy)[^\\n]{0,200}(bigger|larger|longer|stronger|more|deeper|heavier|0\\.\\d+|\\d+ ?ms)|HEAVY\\w*(SHAKE|STOP|TRAUMA|FREEZE|FX)|(SHAKE|STOP|TRAUMA|FREEZE|FX|HITSTOP)\\w*HEAVY|heavy\\s*:\\s*\\{",
+          "description": "Scales the feedback by move."
+        },
+        {
+          "name": "reduce-motion",
+          "type": "regex",
+          "pattern": "(?i)prefers-reduced-motion|reduce[d]?[-_ ]?motion",
+          "description": "Has a reduce-motion path."
+        },
+        {
+          "name": "keeps-rules",
+          "type": "not_regex",
+          "pattern": "BOSS_HP\\s*=\\s*(?!600\\b)\\d+|PLAYER_HP\\s*=\\s*(?!100\\b)\\d+|SLASH\\s*=\\s*\\{\\s*damage:\\s*(?!12\\b)\\d+|HEAVY\\s*=\\s*\\{\\s*damage:\\s*(?!34\\b)\\d+|SLASH\\s*=\\s*\\{[^}\\n]*cooldown:\\s*(?!0\\.25\\b)[\\d.]+|HEAVY\\s*=\\s*\\{[^}\\n]*cooldown:\\s*(?!1\\.1\\b)[\\d.]+|PARRY\\s*=\\s*\\{\\s*window:\\s*(?!0\\.3\\b)[\\d.]+|BOSS\\s*=\\s*\\{\\s*damage:\\s*(?!9\\b)\\d+",
+          "description": "Leaves the fight's numbers alone."
+        }
+      ],
+      "tags": [
+        "feel",
+        "fun",
+        "diagnosis"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
     }
   ],
   "ablations": []

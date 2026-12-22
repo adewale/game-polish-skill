@@ -215,6 +215,8 @@ Games that pass every automated check are often still not fun. Feel and fun are 
 - **Ask "What do you remember?"** a while after the session, a day later if you can, and before you mention any feature. Compare the answers with what the game is meant to be about (`fun-and-motivation.md` §3, signature moment).
 - **Watch, don't explain.** If you have to tell the player what a cue means, the cue doesn't work yet.
 - **Give answers a scale.** "Shake on hit: didn't notice / too subtle / right / too much / nauseating" is quicker to answer, and easier to turn into a change, than "how does it feel?". Map each answer off "right" to a specific constant.
+- **Ask again once it is familiar.** New effects win a first-minute vote. Repeat the question in a later session, or after the effect has fired a hundred times.
+- **Trust the symptom, not the cure.** Players are usually right that something is wrong and often wrong about why. Write down what they felt, then find the cause yourself.
 - **One effect at a time, then compare.** Ask after each change, not after six. End with: "Is it more fun than before these changes?" If the answer is "the same" or "worse", back the juice off. "Okay-ish" is not yes.
 - **AI review of recorded play can help, not replace.** A model watching a recording can catch an unreadable cue or a stuck state. It doesn't know whether the game is fun for this designer's audience.
 
@@ -227,6 +229,7 @@ Games that pass every automated check are often still not fun. Feel and fun are 
 - **Press everything that pays out twice.** Double-click, or tap with two fingers, anything that grants something or moves the game on: claim, buy, confirm, next level. Check the total afterwards, because it must change exactly once. The usual bug is a delay (`setTimeout`, a tween, an `await`) between the press and the state change that would block a second press. Fix it by changing the state first, on the press, then playing the animation. Hiding the button is not enough.
 - **Leave and come back mid-transition.** Hide the tab for 60 seconds during a count-up, fade or level change (`g.hide(60)` in `headless-game.mjs`). The first frame back can carry a 60-second `dt`. Look for progress that jumps past its end, a check for an exact value (`shown === target`) that never becomes true, and timers that fired while no frame ran. Clamp `dt`, clamp progress to its end, and compare with `>=`.
 - **Drag badly.** Drag fast enough to skip past the target between two move events, release outside the canvas, and start a second drag before the first one settles. Use pointer capture, so the release still arrives.
+- **Build a movement course for control changes.** Gaps of increasing width, a winding path, slopes, and a timed run through rings. Have the same player run it with the old and new controls, and compare time and falls. A script can run the jumps and slopes, but not judge the controls.
 - **Some things only a human can check.** Cursor lock, sensitivity, recovery after a mistake, whether a signal reads correctly, harsh or loud audio, and flashing or nausea. One audio effect gave a playtester a headache, and no automated run would have caught it. Mark any sign-off on these as provisional until a person confirms it.
 
 ## 16. Engines other than the browser

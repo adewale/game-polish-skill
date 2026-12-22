@@ -64,12 +64,13 @@ Start from the **symptom index** below when the user reported a symptom. Otherwi
 | Audio | `references/audio.md` | Any game with sound | Silent games (but suggest audio as feedback) |
 | Production and quality | `references/production-and-quality.md` | Before shipping, after regressions, risky changes | — |
 
-Two more files cut across the lenses:
+Three more files cut across the lenses:
 
+- `references/diagnosis.md`: whether a complaint comes from the rules, the controls or the feedback. Read it first for "boring", "shallow", "unfair" and "make it juicier".
 - `references/platforms.md`: how the techniques translate to terminal/TUI, Canvas2D and DOM, three.js/WebGL, server-authoritative multiplayer and browsers.
 - `references/verification.md`: how to check a feel, netcode or perf change without hands on the controls.
 
-**Reading economically.** Every reference opens with a numbered Contents list. Run `grep -n '^## ' references/<file>.md` to get the line number of each section, then read only the sections you need. Reading all the references costs about 30k tokens, and most of it will not apply. Many rows in `rendering.md` and `performance.md` are marked N/A for small games. They are there so you recognise the term when a user says it, not so you audit it.
+**Reading economically.** Every reference opens with a numbered Contents list. Run `grep -n '^## ' references/<file>.md` to get the line number of each section, then read only the sections you need. Reading all the references costs about 45k tokens, and most of it will not apply. Many rows in `rendering.md` and `performance.md` are marked N/A for small games. They are there so you recognise the term when a user says it, not so you audit it.
 
 ## 4. Find the evidence
 
@@ -81,6 +82,7 @@ For each technique that bears on the request, decide whether it is **Present**, 
 - **"Missing" needs an empty search that reached the primitives.** Follow the call path down to the audio, draw or input primitive first: variation, buffering or easing often lives in a shared helper.
 - **In a mature game, count before you tune.** When the basics are all present, the gap is usually proportion: effects that fire on every minor event at the size of a major one. Take an event census: how often each feedback channel fires per minute, and at what magnitude of triggering event (`verification.md` §10; `headless-game.mjs census` for single-file games).
 - **Check the closest miss.** Find the input just short of success. Compare the cue, the actual rule and the downstream result with the successful input. A convincing animation can promise a result the game refused. For interactions that depend on context, try the same action after the object changes hands or the conditions change (`encounters.md` §2).
+- Report any crash, freeze or stuck state you come across, whatever the question was. Look for values that can still be null when they are first read.
 - Stay on the request. Don't classify every term in a lens. An N/A is worth writing down only when the user would expect the technique and you left it out on purpose.
 
 ## 5. Prioritise and scope
@@ -102,7 +104,8 @@ Then sort every candidate by whose decision it is:
 
 A polish pass is judged by whether the user's game got better, not by whether it became a different game. Rewriting rules also makes it impossible to tell which change improved the feel, and it overrides choices that may be deliberate.
 
-- **Say when the core loop is missing something** (no threat, no failure state, no goal). Juice amplifies a good loop and cannot rescue a broken one, so this is often the most valuable finding. Put it at the top of the note under "Design recommendations". Build it only if the user asked for gameplay changes or agrees.
+- **Find out whether polish is the cure.** A deep game that hides its state looks shallow, and showing it is a polish fix. A game with no decision needs a rules change. If the game can be won or lost, do this sum before adding effects: for each move, payoff ÷ cooldown (damage per second, points per second). Then suppose the player only repeats the best one, or, if the cooldowns are separate, presses everything the moment it is ready. How long until they win, and what does it cost them by then? If either wins comfortably, there is no decision, however good each move looks on paper. More tests are in `diagnosis.md` §2.
+- **Say when the core loop is missing something** (no threat, no failure state, no goal, or one move that always wins). Juice amplifies a good loop and cannot rescue a broken one, so this is often the most valuable finding. Put it at the top of the note under "Design recommendations". Build it only if the user asked for gameplay changes or agrees.
 - **A feel fix can change a rule by accident.** Raising gravity lowers the jump, and hitstop that pauses the world delays enemy fire. Check that the level is still completable and that reach, timing and scores are as before, or state the `old → new` values and why.
 - **Forgiveness changes balance too.** An input buffer leaves the maximum fire rate alone but can raise the effective rate by half for someone pressing just faster than the cooldown. Measure the effective rate with jittered, human-like input, report it, and name the window as a constant where `0` turns it off (`references/game-feel.md`, input buffering).
 - **Never retune an existing number silently.** If a rule change must ship with the polish, put it behind a flag that is off by default.
@@ -155,6 +158,7 @@ Three traps from real runs (`verification.md` §11–§13):
 
 ## Checked
 - Measured: <metric> <before> → <after>
+- Mashing: <one move repeated, and all of them at once: wins or loses, seconds, health left. If it wins, say so in the first line of the note. Leave out if there is nothing to win>
 - Side effects measured: <rule-level numbers a feel change moved, e.g. effective fire rate>
 - Not verified: <what needs a human or hardware>
 
@@ -218,9 +222,10 @@ For a large pass, split by area (one subsystem or set of files per agent, each i
 | "I pressed it and nothing happened", "it eats my inputs" | `game-feel` §1: input buffering, jump buffering, coyote time. §5: animation cancelling. `platforms` for key-up and key-repeat traps. `multiplayer` §2: input-to-photon latency |
 | "Hits feel weak", "no impact", "lifeless" | `game-feel` §3: hitstop, impact frame, screen shake/trauma, feedback layering. §5: squash and stretch. `audio`: randomized variation |
 | "Slippery", "sluggish", "on ice" | `game-feel` §2: acceleration, deceleration/friction, air control, momentum preservation. §6: turn rate |
-| "Cheap death", "unfair" | `game-feel` §7: readability/telegraphing. §1: ledge forgiveness, corner correction. `fun-and-motivation` §1: difficulty curve |
+| "Cheap death", "unfair" | `diagnosis` §4: what does a failure rule out? `game-feel` §7: readability/telegraphing. §1: ledge forgiveness, corner correction. `fun-and-motivation` §1: difficulty curve |
 | "Can't see what's coming", "motion sick" | `game-feel` §4: camera lead, camera damping. `responsiveness-and-interface` §2: accessibility (motion comfort) |
-| "Boring", "samey", "nothing to do" | `fun-and-motivation` §1: core loop, meta loop, pacing. §3: variable reward, risk vs reward, meaningful choice |
+| "Shallow", "random", "make it juicier", "needs more content" | `diagnosis` §§1–2: is there a decision, and can the player see it? §5: four questions for every action |
+| "Boring", "samey", "nothing to do" | `diagnosis` §3: which kind of boring. `fun-and-motivation` §1: core loop, meta loop, pacing. §3: variable reward, risk vs reward, meaningful choice |
 | "Everything works but it doesn’t gel", "just a genre demo" | `encounters` §§1–3. Find the distinctive decision, test the cheapest input, give an existing property a competing use |
 | "I can see the label, how do I use it?", "I thought I got it" | `encounters` §2. Check who holds the object and the exact point of commitment. Compare a near miss with a success |
 | "Empty", "just a backdrop", "the scale feels off" | `encounters` §§4–5. Trace one dependency, compare scale across views and check what the player can predict |

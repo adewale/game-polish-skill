@@ -28,12 +28,14 @@ This file covers why players keep playing. These are design lenses, not code pat
 
 ### Flow
 - **What:** The state where challenge matches skill and goals and feedback are clear (Csíkszentmihályi).
+- **It isn't the same as fun.** People also have fun while stuck and frustrated, and can be in flow while learning nothing. Remove frustration that comes from unclear causes and slow retries. Keep the kind the player can learn from.
 - **Breakers:** Unclear goals, loading interruptions, sudden difficulty spikes or troughs, frequent modal interruptions, slow restarts.
 - **Build:** Make the retry after failure instant, under about 1–2 s. Remove confirmation dialogs from the play loop. Keep goals visible.
 
 ### Difficulty curve / pacing
-- **What:** Intensity over time. A good curve isn't monotonic: it is a sawtooth of tension, release and a new peak. Each wave or level introduces one new thing, then combines it with old things.
-- **Audit:** Plot intensity (enemy count, speed, damage, density) against time or level from the content data. Look for flat stretches and cliffs.
+- **What:** Intensity over time. A good curve isn't monotonic: it is a sawtooth of tension, release and a new peak. Each wave or level introduces one new thing, then combines it with old things. The quiet stretches should rise over time as well as the peaks: an easy moment late in the game can match an early boss.
+- **Audit:** Plot intensity (enemy count, speed, damage, density) against time or level from the content data. Look for flat stretches and cliffs. Then plot what the player feels, not only the raw stats: hits to kill, time to die, and the chance of surviving to the next checkpoint. Health and damage can both double and leave the fight exactly as it was. Chances multiply, so ten fights at 90% each are survived about 35% of the time.
+- **Check the levelling curve for kinks.** Count encounters per level, not experience points. One level that suddenly takes twice as long is a common place to quit.
 - **Build:** Tune the curve in data, using per-wave tables or curves, not values scattered across code. After a peak, give a quiet beat such as a breather wave, a reward or a vista.
 
 ### Mastery curve
@@ -52,7 +54,8 @@ This file covers why players keep playing. These are design lenses, not code pat
 
 ### Sandbox / toybox
 - **What:** Play with no goal. The verbs are fun to mess with, like a toy.
-- **Test:** Is the game fun with no objectives at all, for 60 seconds? If so, the core feel is strong.
+- **Test:** Is the game fun with no objectives at all, for 60 seconds? If so, the core feel is strong. This measures delight, which fades, so it doesn't show that the game will last (`diagnosis.md` §2).
+- **Take care when adding a goal.** Scoring or a fail state can kill a toy people enjoyed. Suggest it as a separate mode.
 
 ## 3. Motivation
 
@@ -132,6 +135,7 @@ This file covers why players keep playing. These are design lenses, not code pat
 - **Build:** Put the player in control within seconds, introduce one mechanic at a time, and defer menus, options and account friction. Measure the drop-off.
 
 ### Teach by doing
+- **One layer at a time.** Add a new skill when the last one has become automatic, and build it on the old one: jump first, then shoot while jumping.
 - **What:** Teach through level design, not text. Example: the first enemy is placed so jumping on it is the natural outcome (the World 1-1 principle).
 - **Build:** Create safe spaces to try each new verb. Replace text tutorials with contextual prompts that disappear once the action has been performed.
 

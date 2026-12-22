@@ -144,6 +144,8 @@ A smooth minute on the developer's machine doesn't cover these three.
 
 ## 6. CPU work
 
+**Check that an optimisation didn't change the game.** Updating distant enemies less often, cutting an update radius or lowering a tick rate can remove behaviour the design depends on, such as long-range weapons that no longer matter or a food chain that stops working. Compare gameplay numbers before and after, as well as frame time.
+
 ### Time slicing / amortization
 - Spread expensive work over frames: pathfinding for N agents per frame, terrain generation in chunks, AI updates at staggered rates. Give each frame a time budget (for example 2–4 ms) and stop when it is spent. Use Workers, or `requestIdleCallback` where it exists (feature-detect it, with a `setTimeout` fallback), for non-urgent work.
 

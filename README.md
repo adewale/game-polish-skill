@@ -4,7 +4,7 @@ An agent skill for making games feel, play, respond, run, look and sound better.
 
 Players describe **symptoms**: floaty, laggy, unfair, boring, flat. Developers fix them with **named techniques**: apex hang, entity interpolation, telegraphing, a sawtooth difficulty curve. As the saying goes, you can only prompt what you know. This skill gives an agent the vocabulary, maps symptoms to techniques, and tells it where to look for each one in the code. It also supplies starting values and ways to check the result.
 
-The vocabulary comes from [Ziwen Xu's game dev term list](https://x.com/ziwenxu_/status/2129076297951322265): about 310 terms across game feel, fun and motivation, responsiveness, interface, multiplayer and systems correctness, performance, light, shadows, materials, reflections, sky and water, camera, geometry, nature, audio, and production. Every term is explained somewhere in `references/`, and CI checks it.
+The vocabulary comes from [Ziwen Xu's game dev term list](https://x.com/ziwenxu_/status/2129076297951322265): about 310 terms across game feel, fun and motivation, responsiveness, interface, multiplayer and systems correctness, performance, light, shadows, materials, reflections, sky and water, camera, geometry, nature, audio, and production. Every term is explained somewhere in `references/`, and CI checks it. The tests in `references/diagnosis.md` are adapted from [Raph Koster](https://www.raphkoster.com/)'s writing, with links to each source.
 
 ## What it does
 
@@ -27,6 +27,7 @@ The vocabulary comes from [Ziwen Xu's game dev term list](https://x.com/ziwenxu_
 skills/game-polish/
   SKILL.md                         workflow, symptom index, scoping rules
   references/game-feel.md          input forgiveness, movement curves, impact, camera, animation, aim, telegraphing
+  references/diagnosis.md          rules, controls or feedback? tests for boring, shallow, unfair
   references/encounters.md         competing uses, handoffs, world, journey and subtraction
   references/fun-and-motivation.md loops, systems, motivation, communication, world
   references/responsiveness-and-interface.md
@@ -51,6 +52,21 @@ Copy `skills/game-polish` into your agent's skills folder. For Claude Code that'
 ## Eval results
 
 [skill-eval-harness](https://github.com/adewale/skill-eval-harness) 0.6.0, `claude-sonnet-5-5`. Graders are deterministic and read the answer text (see [`evals/shared-harness.md`](evals/shared-harness.md)).
+
+### Unreleased: rules, controls or feedback? (2026-12-22), 2 new `tune` cases, 3 runs per arm
+
+Only the two new cases were run, on Sonnet. Without the skill was run once. With the skill was run three times, because the first version of the advice didn't work.
+
+| Case | Without | With, first version | With, final version |
+|---|---|---|---|
+| `juice-over-nothing` | 56% | 67% | **100%** |
+| `hidden-depth` | 90% | 86% | **100%** |
+
+- **The first version failed.** It said to "check whether one button wins". No run in either arm noticed that mashing slash wins the boss fight, and two runs with the skill said the parry dominates, which is wrong. The advice now gives the sum to do (payoff ÷ cooldown, then time to win and cost) and a line in the change note to fill in. After that, all 6 runs reported that mashing wins, with figures.
+- **The skill made reviews miss a crash.** The stealth fixture has a real crash nobody planted. Without the skill, 2 of 3 runs reported it. With the first version, 0 of 3 did. `SKILL.md` §4 now says to report crashes whatever the question was, and all 6 later runs did.
+- **`hidden-depth` doesn't otherwise separate the arms.** Sonnet already sees that a deep game is hiding its state.
+- **The final figures are tuned on these cases,** so they show that the advice can be followed, not that it generalises. One check on a game it had never seen (a market game with no fighting, where juggling alone wins): 2 of 3 runs with the skill reported it, 0 of 3 without. That used the second of the three versions and isn't in the suite.
+- **Graders fixed after the runs,** for both arms: "win" matched "swing", "the kill" matched as a verb, "I wouldn't add" wasn't accepted as advice to wait, and 79 damage a second (slash and heavy together) wasn't accepted as evidence. The crash check was added after the first round.
 
 ### Unreleased: levels that can't be won and double payouts (2026-12-22), 2 new `tune` cases, 3 runs per arm
 

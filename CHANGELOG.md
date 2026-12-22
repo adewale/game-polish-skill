@@ -4,6 +4,16 @@ All notable changes to the game-polish skill are documented in this file.
 
 ## Unreleased
 
+From Raph Koster's essays, talks and comments, with published criticism of his theory as a counterweight.
+
+- Added `references/diagnosis.md`: whether a complaint comes from the rules, the controls or the feedback. Six quick tests (hidden depth, mash, same tactic, strip, macro, reward path), three kinds of "boring", three kinds of "too hard", a second kind of "unfair", four questions for every action, how juice goes wrong and what polish can break.
+- `SKILL.md`: before adding effects to a game that can be won or lost, work out whether mashing wins, and put the answer in the change note. Report any crash you come across, whatever the question was.
+- Corrected three entries. Flow isn't the same as fun. In a difficulty curve the quiet stretches rise too, and derived numbers such as hits to kill matter more than raw stats. A thin verb is worth more juice only if there is something to decide or do well in it.
+- Added smaller items: a movement course for control changes, repeating playtest questions once an effect is familiar, checking that an optimisation didn't change the rules, one new skill at a time, scrolling background detail for a sense of speed.
+- Added the `hidden-depth` and `juice-over-nothing` tune cases and `tests/fun-fixtures.test.mjs`. The first version of the advice failed on Sonnet and was rewritten. Results are in the README.
+- Left out his social-game checklist and brain-chemistry claims. He says large parts of that science hit a replication crisis.
+
+
 From two posts on AI-made games: five layers of acceptance checks, and what makes a game memorable.
 
 - Added `scripts/solve.mjs`, which searches every state a puzzle level can reach and reports whether it can be won, the shortest solution and the dead ends. A search that hits its limit reports "unknown", never "impossible". `verification.md` §18 covers when to use it and who decides the fix.
