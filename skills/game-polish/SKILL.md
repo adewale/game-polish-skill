@@ -70,7 +70,7 @@ Three more files cut across the lenses:
 - `references/platforms.md`: how the techniques translate to terminal/TUI, Canvas2D and DOM, three.js/WebGL, server-authoritative multiplayer and browsers.
 - `references/verification.md`: how to check a feel, netcode or perf change without hands on the controls.
 
-**Reading economically.** Every reference opens with a numbered Contents list. Run `grep -n '^## ' references/<file>.md` to get the line number of each section, then read only the sections you need. Reading all the references costs about 45k tokens, and most of it will not apply. Many rows in `rendering.md` and `performance.md` are marked N/A for small games. They are there so you recognise the term when a user says it, not so you audit it.
+**Reading economically.** Every reference opens with a numbered Contents list. Run `grep -n '^## ' references/<file>.md` to get the line number of each section, then read only the sections you need. Reading all the references costs about 50k tokens, and most of it will not apply. Many rows in `rendering.md` and `performance.md` are marked N/A for small games. They are there so you recognise the term when a user says it, not so you audit it.
 
 ## 4. Find the evidence
 
@@ -122,6 +122,7 @@ A polish pass is judged by whether the user's game got better, not by whether it
 - **Keep presentation out of the simulation.** Shake, particles, flashes and squash live in the draw path and never write to gameplay state. Give them their own random source, because drawing from the simulation's seeded PRNG changes the game and breaks replays. In a networked game, decide for each change which side owns it (`references/platforms.md` §4).
 - **Give motion and flashes a reduce-motion path.** Respect `prefers-reduced-motion` on the web and offer a flag elsewhere. Reduce-motion removes motion, not information: drop the shake, keep a short low-contrast flash or pose that still says what happened. Colour must not be the only signal.
 - **Keep optimistic feedback honest.** In a server-authoritative game, a local sound or flash for an action the server will refuse is a small lie each time. Mirror the server's acceptance rule in the client and play the cue now, when a buffered action fires, or not at all (`references/platforms.md` §4).
+- **Answer every press of the main verbs.** Look at what happens to a press that comes slightly too soon. Remember it for a moment and fire it, or show a quiet "not yet", because silence reads as a broken key. Check this in every Polish pass, whatever effects were asked for. Then forget the remembered press on death, respawn, pause and scene change, or the character acts by itself.
 - **Match the codebase.** Use its style, structure, event system and test conventions. Don't add a framework, a settings menu, a debug overlay or a class hierarchy to deliver a feel fix.
 - **Flag what is risky or subjective**, so it can be compared and switched off. One flag per effect is clutter. Approved presentation and forgiveness changes default on; rule changes default off.
 - **Test what the repository tests.** Timers, curves and windows are pure functions and suit unit or property tests ("the buffered jump fires if and only if ground is touched inside the window", "trauma stays in [0, 1] and only decays without new hits"). If the project has no tests, a measured before and after is enough. Don't introduce a test framework for a polish pass.
@@ -219,17 +220,17 @@ For a large pass, split by area (one subsystem or set of files per agent, each i
 | Player says | Read |
 |---|---|
 | "Floaty", "moon jump" | `game-feel` §2: jump design by height and time, variable jump height, apex hang/gravity modulation, fast fall |
-| "I pressed it and nothing happened", "it eats my inputs" | `game-feel` §1: input buffering, jump buffering, coyote time. §5: animation cancelling. `platforms` for key-up and key-repeat traps. `multiplayer` §2: input-to-photon latency |
+| "I pressed it and nothing happened", "it eats my inputs" | `game-feel` §1: input buffering, jump buffering, coyote time. §5: animation cancelling. `verification` §21: count the near misses. `platforms` for key-up and key-repeat traps. `multiplayer` §2: input-to-photon latency |
 | "Hits feel weak", "no impact", "lifeless" | `game-feel` §3: hitstop, impact frame, screen shake/trauma, feedback layering. §5: squash and stretch. `audio`: randomized variation |
 | "Slippery", "sluggish", "on ice" | `game-feel` §2: acceleration, deceleration/friction, air control, momentum preservation. §6: turn rate |
-| "Cheap death", "unfair" | `diagnosis` §4: what does a failure rule out? `game-feel` §7: readability/telegraphing. §1: ledge forgiveness, corner correction. `verification` §19: is there time to react? `fun-and-motivation` §1: difficulty curve |
+| "Cheap death", "unfair", "random" deaths | `verification` §20: could a viewer say what killed me, and does the hit shape match the art? `diagnosis` §4: what does a failure rule out? `game-feel` §7: readability/telegraphing. §1: ledge forgiveness, corner correction. `verification` §19: is there time to react? `fun-and-motivation` §1: difficulty curve |
 | "Can't see what's coming", "motion sick" | `game-feel` §4: camera lead, camera damping. `responsiveness-and-interface` §2: accessibility (motion comfort) |
 | "Shallow", "random", "make it juicier", "needs more content" | `diagnosis` §§1–2: is there a decision, and can the player see it? §5: four questions for every action |
 | "Boring", "samey", "nothing to do" | `diagnosis` §3: which kind of boring. `fun-and-motivation` §1: core loop, meta loop, pacing. §3: variable reward, risk vs reward, meaningful choice |
 | "Everything works but it doesn’t gel", "just a genre demo" | `encounters` §§1–3. Find the distinctive decision, test the cheapest input, give an existing property a competing use |
 | "I can see the label, how do I use it?", "I thought I got it" | `encounters` §2. Check who holds the object and the exact point of commitment. Compare a near miss with a success |
 | "Empty", "just a backdrop", "the scale feels off" | `encounters` §§4–5. Trace one dependency, compare scale across views and check what the player can predict |
-| "Too much going on", "I can’t tell the versions apart" | `encounters` §6 and `production-and-quality` A/B captures. Subtract a competing cue and name the comparison |
+| "Too much going on", "I can’t tell the versions apart" | `verification` §20: what grabs the eye, and why? `encounters` §6 and `production-and-quality` A/B captures. Subtract a competing cue and name the comparison |
 | "The ending is a let-down", "the big moment doesn't land", "it just stops" | `encounters` §7. Before adding effects, write down when it peaks, what triggers it, how long until a menu covers it and whether its words are true |
 | "This level is impossible", "I got stuck" | `verification` §18: search the level for a solution and for dead ends before you believe it or deny it |
 | "I got the reward twice", "it broke when I clicked fast", "it broke when I came back to the tab" | `verification` §15: the adversarial order. `multiplayer` §3: idempotency. `platforms` §5: background tabs |

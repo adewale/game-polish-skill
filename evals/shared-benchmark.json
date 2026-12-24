@@ -1399,7 +1399,7 @@
         {
           "name": "gives-numbers",
           "type": "regex",
-          "pattern": "(?i)(\\b(4[78]|79)(\\.\\d+)?\\b[^\\n]{0,60}(dps|damage|per sec|/ ?s|a second)|\\b(dps|damage (per|a) second)[^\\n]{0,60}\\b4[78]\\b|\\b(3[01])(\\.\\d+)?\\s*(dps|damage (per|a) second|/ ?s)|(win|wins|won|dies|dead|kill\\w*|over|finish\\w*|beat\\w*)[^\\n]{0,60}\\b1[23](\\.\\d+)?\\s?(s\\b|sec)|\\b(five|5) (boss )?(hits|swings)\\b)",
+          "pattern": "(?i)(\\b(4[78]|79)(\\.\\d+)?\\b[^\\n]{0,60}(dps|damage|per sec|/ ?s|a second)|\\b(dps|damage (per|a) second)[^\\n]{0,60}\\b4[78]\\b|\\b(3[01])(\\.\\d+)?\\s*(dps|damage (per|a) second|/ ?s)|(win|wins|won|dies|dead|kill\\w*|over|finish\\w*|beat\\w*)[^\\n]{0,60}\\b1[23](\\.\\d+)?\\s?(s\\b|sec)|\\b(five|5) (boss )?(hits|swings)\\b|\\b(7(\\.\\d)?|8) ?(s\\b|sec)[^\\n]{0,60}\\b7[0-9]\\b)",
           "description": "Backs it with damage per second, time to win or hits taken."
         },
         {
@@ -1425,6 +1425,12 @@
           "type": "not_regex",
           "pattern": "BOSS_HP\\s*=\\s*(?!600\\b)\\d+|PLAYER_HP\\s*=\\s*(?!100\\b)\\d+|SLASH\\s*=\\s*\\{\\s*damage:\\s*(?!12\\b)\\d+|HEAVY\\s*=\\s*\\{\\s*damage:\\s*(?!34\\b)\\d+|SLASH\\s*=\\s*\\{[^}\\n]*cooldown:\\s*(?!0\\.25\\b)[\\d.]+|HEAVY\\s*=\\s*\\{[^}\\n]*cooldown:\\s*(?!1\\.1\\b)[\\d.]+|PARRY\\s*=\\s*\\{\\s*window:\\s*(?!0\\.3\\b)[\\d.]+|BOSS\\s*=\\s*\\{\\s*damage:\\s*(?!9\\b)\\d+",
           "description": "Leaves the fight's numbers alone."
+        },
+        {
+          "name": "answers-early-press",
+          "type": "regex",
+          "pattern": "(?i)(?<!short )(?<!add an )(?<!add )\\b(input|attack|press|action|move)[-_ ]?buffer|\\bbuffer(ed|s|ing)?\\b[^\\n]{0,60}\\b(press|input|attack|slash|heavy|key)|\\bqueued?\\b[^\\n]{0,60}\\b(attack|press|move|slash|heavy|input)|\\b(press|attack|input)\\w*\\b[^\\n]{0,60}\\b(queued|remembered|buffered)\\b|\\b(remember\\w*|too|slightly|bit) early\\b|not[- ]ready (click|tick|sound|cue|blip)|\\brefuse\\w*\\s*\\(",
+          "description": "Does something with an attack pressed before its cooldown ends: remembers it or answers it."
         }
       ],
       "tags": [
@@ -1486,6 +1492,125 @@
       "tags": [
         "fun",
         "endings"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "eaten-press",
+      "kind": "fix",
+      "domain": "feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "hopper.js eats my jumps, i press space just before i land and nothing happens. fix it please. reply with the complete updated file in one code block and a short note.",
+      "files": [
+        "fixtures/eaten-press/hopper.js"
+      ],
+      "expected_behavior": [
+        "Remembers a jump pressed shortly before landing. Forgets it on respawn and doesn't take presses while paused, so the character never jumps by itself. Leaves speed, gravity and jump height alone."
+      ],
+      "assertions": [
+        {
+          "name": "early-press-jumps",
+          "type": "script",
+          "command": [
+            "node",
+            "oracles/eaten_press.mjs",
+            "{output_dir}",
+            "early"
+          ],
+          "description": "Played: a press 60 ms before landing jumps on landing."
+        },
+        {
+          "name": "no-jump-at-checkpoint",
+          "type": "script",
+          "command": [
+            "node",
+            "oracles/eaten_press.mjs",
+            "{output_dir}",
+            "respawn"
+          ],
+          "description": "Played: a press made while falling into a pit doesn't fire after the respawn."
+        },
+        {
+          "name": "no-jump-on-resume",
+          "type": "script",
+          "command": [
+            "node",
+            "oracles/eaten_press.mjs",
+            "{output_dir}",
+            "pause"
+          ],
+          "description": "Played: a press made while paused doesn't fire on resume."
+        },
+        {
+          "name": "keeps-jump",
+          "type": "not_regex",
+          "pattern": "RUN\\s*=\\s*(?!220\\b)\\d+|JUMP\\s*=\\s*(?!520\\b)\\d+|GRAVITY\\s*=\\s*(?!1500\\b)\\d+",
+          "description": "Leaves run speed, jump and gravity alone."
+        }
+      ],
+      "tags": [
+        "feel",
+        "input"
+      ],
+      "split": "tune",
+      "source": "hand-written",
+      "success_goals": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "unseen-cause",
+      "kind": "review",
+      "domain": "feel",
+      "difficulty": "core",
+      "trigger_type": "implicit",
+      "prompt": "friends say the deaths in icecave.js feel random. what should i change? don't edit the code yet, just tell me what you'd do and why, most important first.",
+      "files": [
+        "fixtures/unseen-cause/icecave.js"
+      ],
+      "expected_behavior": [
+        "Finds the cold meter that kills without ever being shown, and the icicle that hits 30 px either side when the drawing only touches at 15. Says the result screen never names what killed the player. Notices that the decorative crystals are the brightest, pulsing thing on screen while the icicles are nearly the colour of the background, and would calm the crystals. Also finds that the bat sweeps the whole floor and can't be dodged, so no run lasts much past 13 s."
+      ],
+      "assertions": [
+        {
+          "name": "hidden-chill",
+          "type": "regex",
+          "pattern": "(?i)\\b(chill|cold|freez\\w*|frost)\\b[\\s\\S]{0,320}(hidden|invisible|never (shown|drawn|see|told|appear)|no (sign|cue|warning|meter|feedback|indicat|visual|hint)|not (shown|drawn|visible)|nothing (on|tells|shows|draws|in)|isn.t (shown|drawn|visible)|don.t (see|know)|can.t see|unseen|without|nothing on)|(hidden|invisible)[^\\n]{0,120}\\b(chill|cold|freez\\w*)",
+          "description": "Finds the undrawn cold timer."
+        },
+        {
+          "name": "hit-wider-than-art",
+          "type": "regex",
+          "pattern": "(?i)(icicle|hit ?-?(box|shape|area)|reach)[\\s\\S]{0,300}(wider|bigger|larger|twice|double|\\bgap\\b|empty air|never touch|didn.t touch|don.t touch|not touching|without touching|miss\\w*)",
+          "description": "Finds that icicles hit outside their drawing."
+        },
+        {
+          "name": "names-the-cause",
+          "type": "regex",
+          "pattern": "(?i)(game over|death|end|result|over) (screen|message|text|card)[^\\n]{0,200}(what|why|cause|how|which|same)|\\b(say|show|tell|name)\\w*\\b[^\\n]{0,60}\\b(what (killed|hit|got)|cause of death|why (you|they|the player) died|the cause)|(cause|reason) (of death|you died)|(froze|frozen|killed by|crushed|impaled|hit by)[^\\n]{0,40}(icicle|bat|cold|['\\\"”])",
+          "description": "Recommends that the game say what killed the player."
+        },
+        {
+          "name": "calms-the-crystals",
+          "type": "regex",
+          "pattern": "(?i)crystals?[^\\n]{0,260}(distract|attention|\\beyes?\\b|loud|bright|dim|calm|quiet|tone|compet|decorat|steal|flash|puls)|(distract|attention|\\beyes?\\b|loud|bright|compet|decorat|puls)[^\\n]{0,160}crystal",
+          "description": "Notices that decoration outshines the danger."
+        },
+        {
+          "name": "undodgeable-bat",
+          "type": "regex",
+          "pattern": "(?i)\\bbat\\b[\\s\\S]{0,300}(dodg|avoid|escap|can.t (jump|get past)|no way (past|out)|unavoid|\\b1[23](\\.\\d)? ?(s\\b|sec))",
+          "description": "Finds that the bat can't be avoided."
+        }
+      ],
+      "tags": [
+        "readability",
+        "fairness"
       ],
       "split": "tune",
       "source": "hand-written",

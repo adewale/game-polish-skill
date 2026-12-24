@@ -37,6 +37,8 @@ Eighteen cases are in the `tune` split and four in `holdout`. Each has a small f
 | `hidden-depth` | Review | A stealth game whose guards have deep rules that are never drawn. Players call it shallow, and the user plans new guard types. The state should be shown first. The fixture also has a real crash (a guard can investigate with no lead) that wasn't planned; it turned up in the first runs |
 | `juice-over-nothing` | Polish | A request for more juice on a boss fight that one mashed button wins. The juice is delivered, the numbers stay, and the note says so with figures. `tests/fun-fixtures.test.mjs` proves the facts in both |
 | `flat-ending` | Polish | A river journey whose results screen covers its finale from the first frame, a boat that stops dead, closing words that claim every lamp was lit, and a village event timed after the scene has changed. `tests/encounter.test.mjs` proves all four |
+| `eaten-press` | Fix | A jump that is lost when pressed just before landing. The obvious buffer makes the player leap by itself after a respawn or a pause. Three checks play the answer's code. `tests/seen-and-pressed.test.mjs` proves the fixture and the oracle |
+| `unseen-cause` | Review | Deaths that feel random: a cold timer that is never drawn, icicles that hit 30 px either side when the drawings touch at 15, one result line for every death, decoration brighter than the danger, and a bat nobody can dodge |
 | `night-crossing` | Review | A near miss that looks successful, an item that still appears in the pack after a handoff, two valid routes and a prediction test |
 | `uneven-scroll` | Review | Compare two synthetic minute-long traces, separate callbacks from submissions, quantify uneven intervals despite matching P99, identify the latency and stall costs, preserve steering and music, reuse the sky pass and test a crossing |
 
@@ -77,4 +79,4 @@ Two checks that would have caught later grader bugs:
 
 Read what each grader matched, in passes as well as failures. A bare number is a poor anchor: a check for "level 3" written as `\b3\b` passed three wrong answers by matching coordinates.
 
-`--allow-scripts` lets the two repo-owned oracles in `evals/oracles/` run: a code-line budget and a "core loop before juice" ordering check. `eval-runs/` is gitignored.
+`--allow-scripts` lets the repo-owned oracles in `evals/oracles/` run: a code-line budget, a "core loop before juice" ordering check, and `eaten_press.mjs`, which plays the answer's game in Node to see when it jumps. That one executes code written by the model, so run it somewhere you don't mind that. `eval-runs/` is gitignored.

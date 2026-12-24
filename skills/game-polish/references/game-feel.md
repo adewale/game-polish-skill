@@ -28,6 +28,12 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 
 **Press, not held.** Buffers and coyote time work on the moment a button goes down. Code that tests `keys.Space` every frame reads "is it held", so a held button refills the buffer forever and the character bounces on every landing. Record the press edge (the `keydown` that is not a repeat, or `down && !wasDown`) and decide separately whether holding should repeat the action.
 
+**Forget on every reset.** A remembered press belongs to the moment it was made. Clear buffers and coyote timers on death, respawn, pause, cutscene and scene change, and ignore presses made while paused. Otherwise someone who mashes jump as they die leaps by themselves at the checkpoint. Test just inside the window, just outside it, across a death and across a pause.
+
+**Play both versions.** Leniency can remove the tension along with the frustration. Jonathan Blow took the deaths out of a hard game called *FLYWRENCH* and [found the original far more compelling](http://number-none.com/blow/prototypes/nicewrench/README.txt). After making a game kinder, play it with the change on and off before you keep it.
+
+**Count the near misses** before choosing a window: `verification.md` §21.
+
 ### Coyote time
 - **What:** A grace period after walking off a ledge during which jump still works.
 - **Missing →** "I pressed jump at the edge and just fell."
@@ -39,7 +45,7 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 ### Jump buffering
 - **What:** Remember a jump press made shortly before landing, and execute it on touchdown.
 - **Missing →** Pressed jumps get "eaten" on landing, and rhythm platforming feels sticky.
-- **Build:** On press, store `jumpBufferedUntil = now + window`. On each tick where a jump is legal (grounded, or inside coyote time) and the buffer is live, jump and clear both the buffer and the coyote timer.
+- **Build:** On press, store `jumpBufferedUntil = now + window`. On each tick where a jump is legal (grounded, or inside coyote time) and the buffer is live, jump and clear both the buffer and the coyote timer. If the button is already up when a buffered jump fires, apply the short-hop cut at once.
 - **Start:** 80–150 ms.
 - **Find:** `buffer|bufferedJump|jumpQueued|pressedAt`
 - **Test:** The jump fires on the landing tick if the press was within the window, and never if it was earlier.
@@ -67,6 +73,15 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 - **Build:** Make the player's hurtbox about 60–80% of the visual size. Make pickup and grab radii 110–150% of the visual size. Add ledge snapping when the player lands within a few px of an edge.
 - **Example:** Canabalt's runner has a 12×14 hitbox inside a 24×24 sprite, set far enough back that you can run off a roof and still jump, and roofs extend 8 px past their visible edge so a slightly late jump still lands. Forgiveness hidden in hitboxes and ledges is how a hard game feels fair. It is also a difficulty lever, so measure what it changes (§1, input buffering).
 - **Find:** `hitbox|hurtbox|collisionRect|radius`
+- **Test:** Overlay the shapes on the art (`verification.md` §20). Generosity should never be in the enemy's favour.
+
+### Mercy invincibility
+- **What:** A short time after a hit when nothing else can hurt the player.
+- **Missing →** One mistake takes several hits, or the player dies without a chance to move away.
+- **Build:** Ignore damage while a timer runs, leave movement free, and show when it is active and when it ends. A steady tint or outline works where blinking is a problem.
+- **Start:** 0.5–1.5 s. Keep it short if you don't want players running through hazards on purpose.
+- **Whose decision:** Adding it or changing its length changes how much damage people take, so recommend it. Making an existing one visible is presentation.
+- **Find:** `invuln|iframe|invincib|hurtTimer`
 
 ### Step-up / step offset
 - **What:** Walk smoothly over small lips without jumping.
@@ -106,6 +121,7 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 - **Build:** For apex height `h` and time to apex `t`: `gravity = 2h / t²` and `jumpVelocity = 2h / t`. With constant gravity, `h = v² / (2g)`.
 - **Start:** Time to apex 0.25–0.4 s for a tight platformer. Much above 0.45 s tends to read as floaty unless the fall is clearly faster than the rise (see fast fall).
 - **Check:** After any change to gravity or jump velocity, compare the new apex height and jump distance with the tallest step and widest gap in the level.
+- **Level sizes in jumps:** Write gaps and steps as a share of the longest and highest jump, not in pixels. About 60% is comfortable, 75% takes attention and 90% is hard. Avoid sizes just over 100%: they look possible and aren't. Don't change the jump and the level in the same step, or you won't know which one helped.
 
 ### Variable jump height
 - **What:** Holding jump longer jumps higher. Tapping does a short hop.
@@ -130,6 +146,7 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 - **What:** Speed carries through state changes: wall jump, dash end, slope to air, grind to jump.
 - **Missing →** Every transition resets speed, so movement never "flows".
 - **Build:** On a state transition, keep the tangential velocity (possibly clamped) instead of zeroing it. Decide per transition whether to preserve, cap or reset.
+- **Moving platforms:** Add the platform's velocity to the jump when the player leaves it, and remember it for about 0.1 s so a jump just after the platform stops still counts. Cap the total, because stacked platforms can fling a player out of the level.
 
 ### Weight / heft
 - **What:** The overall perception of mass. It comes from acceleration, anticipation frames, landing squash, camera response, footstep audio and screen response to landing.
@@ -322,6 +339,7 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
 ### Turn rate / sensitivity curves
 - **What:** Camera or aim rotation speed as a function of input, sometimes accelerating over time when the stick is held at its edge.
 - **Build:** Expose sensitivity in options. Add acceleration ramps for gamepad. Never add acceleration to mouse input by default.
+- **Mouse is distance, stick is speed.** A mouse event already says how far the hand moved, so `yaw += movementX * sensitivity`. Multiplying it by `dt` makes aim change with the frame rate. Stick turning is a rate and does need `dt`.
 
 ## 7. Readability / telegraphing
 
@@ -336,5 +354,7 @@ The player's intent is what counts, not the exact frame they pressed. Forgivenes
   - Reserve one hue for "danger".
   - Keep projectiles high-contrast and distinct from the player's own.
   - Check the game in greyscale.
+  - Give an attack from off screen a warning the player can see or hear before it arrives.
+- **Taking turns:** When several enemies can attack at once, readable wind-ups overlap into noise. Let only one or two hold permission to attack, while the rest circle, threaten or reposition. Pass it on when an attack ends, and take it back if the holder dies or is stunned, or nobody attacks again. This changes difficulty, so recommend it.
 - **Comprehension is a gate, not polish.** Ask of every element: how does the player know the difference between dangerous and helpful, interactive and decorative? One AI-built game shipped a lethal hazard that read as a power-up while every automated test passed.
 - **Test:** A screenshot test or contrast report on projectiles against the background. In a TUI, check the colours on both light and dark terminal themes.

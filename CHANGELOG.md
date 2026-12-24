@@ -4,6 +4,15 @@ All notable changes to the game-polish skill are documented in this file.
 
 ## Unreleased
 
+From Jonathan Blow's writing and talks, and from [Second Nature](https://github.com/threepointone/second-nature), Sunil Pai's MIT-licensed collection of game-feel patterns.
+
+- Added `verification.md` §20, three checks for what the player still can't see. The clip: could a viewer say when, where and why the player lost? The frame: do the three most eye-catching things matter? The overlay: does the hit shape match the art?
+- Added `verification.md` §21, a small logger that records how many milliseconds each refused press missed by, and how to read the result against a buffer or coyote window.
+- `SKILL.md` §6: answer every press of the main verbs, and check it in every Polish pass. Forget remembered presses on death, respawn, pause and scene change.
+- `game-feel.md`: play a kinder version against the original, mercy invincibility, level sizes as a share of the longest jump, speed from moving platforms, enemies taking turns to attack, warnings for attacks from off screen, and mouse aim that must not be multiplied by the frame time.
+- `performance.md`: start the clock at three days to find motion that steps.
+- Added the `eaten-press` and `unseen-cause` tune cases, an oracle that plays the answer's code instead of reading it, and a check for early presses in `juice-over-nothing`.
+
 From how two finished games, a downhill ride and a side-scrolling shooter, handle their big moments and their endings.
 
 - Added `encounters.md` §7: what to write down before adding effects to a set piece or an ending, what a set piece needs before and after it, and how to check that an ending can be reached, watched and left.

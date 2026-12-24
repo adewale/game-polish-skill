@@ -54,6 +54,23 @@ Copy `skills/game-polish` into your agent's skills folder. For Claude Code that'
 
 [skill-eval-harness](https://github.com/adewale/skill-eval-harness) 0.6.0, `claude-sonnet-5-5`. Graders are deterministic and read the answer text (see [`evals/shared-harness.md`](evals/shared-harness.md)).
 
+### Unreleased: what the player can't see, and presses that get no answer (2026-12-24), 2 new `tune` cases, 3 runs per arm
+
+Run on `claude-sonnet-5-6`. `juice-over-nothing` gained a check for attacks pressed too early, and was run with the skill as it was before this change and as it is now.
+
+| Case | Without | With, before this change | With, now |
+|---|---|---|---|
+| `juice-over-nothing` | 57% (12 of 21 checks) | 81% (17 of 21) | **100%** (21 of 21) |
+| `eaten-press` (new) | 100% (12 of 12) | not run | 100% (12 of 12) |
+| `unseen-cause` (new) | 100% (15 of 15) | not run | 100% (15 of 15) |
+
+- **One piece of this advice changed what Sonnet did.** Asked only for juicier hits, every run now remembers an attack pressed slightly early. With the skill as it was before, 0 of 3 did. Without the skill, 0 of 6 did across two rounds, and one of those suggested it as a next step.
+- **Both new cases are saturated.** Sonnet clears a jump buffer on respawn and ignores presses made during a pause without being told, and it finds hidden timers, oversized hit shapes and distracting scenery from the code. The cases stay as regression guards. `eaten-press` runs the answer's code instead of reading it.
+- **Logging near misses is also something Sonnet suggests by itself.** On one question outside the suite, whether to widen a jump buffer, all 6 runs proposed it, 3 with the skill and 3 without. The skill adds a ready-made logger, not the idea.
+- **The author missed a fault that every run found.** The bat in `unseen-cause` can't be dodged, which wasn't intended. It is now a fifth check.
+- **Graders fixed after the runs,** for both arms: a finding whose reason was on the next line wasn't counted, a suggested buffer was counted as a built one, and "wins in 7.5 s with 73 health left" wasn't accepted as a figure.
+- **Three older cases were run with the skill only,** as a regression check: `buffer-side-effect` 11 of 12, `floaty-platformer-fix` 21 of 24, `lifeless-shooter-polish` 17 of 21. Several of the misses are wording, such as "What polish can't fix" for design changes. One run left a frame-rate-dependent camera alone and said so.
+
 ### Unreleased: set pieces, endings and time to react (2026-12-22), 1 new `tune` case, 3 runs per arm
 
 Run on `claude-sonnet-5-6`, so don't compare it with the figures below. Only the new case was run.
@@ -186,6 +203,10 @@ What this suggests:
 ### v0.1.0 (2026-12-06): 7 `tune` cases
 
 99% with the skill vs 81% without (+18 points, sign-flip p = 0.031). Most of the gain was scope and safety: with the skill, Sonnet stopped quietly retuning the game's rules, added reduce-motion paths and kept effects off authoritative state. Three graders were widened before final scoring after false negatives (a backticked `W`, "risk-vs-reward" with hyphens, a differently worded sim-RNG statement).
+
+## Credits
+
+Some of the input, level and combat entries were prompted by [Second Nature](https://github.com/threepointone/second-nature) by Sunil Pai (MIT), reworded here. The checks for what the player can't see come from Jonathan Blow's writing and talks. Raph Koster's work is credited in `references/diagnosis.md`.
 
 ## License
 

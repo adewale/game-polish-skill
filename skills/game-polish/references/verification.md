@@ -22,6 +22,8 @@ Feel cannot be fully verified by a script, but most of what makes a feel change 
 17. What to tell the user
 18. Can every level be won? Search, don't judge by eye
 19. Is there time to react? Play one encounter many times
+20. Can the player see it? A clip, a frame and an overlay
+21. Count the near misses
 
 ---
 
@@ -285,3 +287,64 @@ For puzzles, mazes, key-and-door layouts and anything with limited resources, "i
 - **Report it as simulated players.** This shows whether there is time. Whether people notice the cue, understand it or enjoy the fight needs people (§14).
 
 Changing warning times, speeds or damage is a balance change. Recommend it with both tables unless the user asked for it.
+
+## 20. Can the player see it? A clip, a frame and an overlay
+
+Polish earns its place when it shows the player something they need and would otherwise have to guess. These three checks look for what is still hidden. They come from Jonathan Blow's writing and talks about *Braid* and *The Witness* ([hidden causes](http://braid-game.com/news/2007/05/how-to-make-a-mediocre-game/), [attention](https://blog.playstation.com/2015/09/21/the-witness-inside-one-of-2016s-most-important-games-2/), [shapes](https://archive.org/details/GDC2008Blow)).
+
+**The clip: when, where and why did I lose?**
+1. List everything in the code that can hurt the player or end the run, including timers and meters.
+2. For each, write what is drawn or heard before it, at that moment, and on the result screen. An empty cell is a finding. So is a damage event that doesn't carry its cause, because then nothing downstream can say it.
+3. Capture the last three to five seconds before a loss, once for each cause. Show the frames to someone who hasn't read the code (a fresh sub-agent will do for a first pass) and ask when, where and why. Compare the answers with the log.
+
+**The frame: what grabs the eye?**
+1. Take a busy frame, not a tidy one. Name the three most eye-catching things: the strongest contrast, the fastest movement, the only flash, the one saturated colour.
+2. Give each a reason in terms of play: a threat, a target, a way forward, the player. "It looks nice" isn't one while the player has something to do.
+3. If scenery wins, quieten it before making the threat louder. When there is nothing to do, as in a calm ride or a finale, scenery may be the point.
+
+**The overlay: does the shape tell the truth?**
+1. Draw every collision shape over its art, or compare the two rectangles in numbers for each edge. In a terminal, count the cells where the hit test is true and nothing is drawn.
+2. Sort the mismatches by who they favour. A hazard that hits outside its drawing is a fault. A hurtbox smaller than the player is forgiveness.
+3. Look at the edge the player judges by, such as the feet for landing. Scenery shouldn't continue the line of a ledge, or look like something solid.
+
+**Some things are hidden on purpose**, such as a guard round a corner or the answer to a puzzle. Ask whether the player can work it out afterwards. If not, it will feel random. Showing a cause or calming a background is presentation, so do it. Changing a hit shape is forgiveness when it helps the player, and it still moves the difficulty, so report the old and new sizes.
+
+## 21. Count the near misses
+
+"It eats my presses" can be a number. Log each press that was refused and how many milliseconds it missed by:
+
+```js
+// legal = the strict rule, before any forgiveness: on the ground, cooldown over.
+function nearMisses(withinMs = 250) {
+  let lastLegal = -Infinity, waiting = [];
+  const log = [];
+  return {
+    log,
+    // Every tick, after movement. t is game time in ms, so a pause doesn't count.
+    tick(t, legal) {
+      if (!legal) return;
+      for (const p of waiting) if (t - p <= withinMs) log.push({ kind: 'early', ms: t - p });
+      waiting = [];
+      lastLegal = t;
+    },
+    // Every new press, not key repeat.
+    press(t, legal) {
+      if (legal) return;
+      if (t - lastLegal <= withinMs) log.push({ kind: 'late', ms: t - lastLegal });
+      else waiting.push(t);
+    },
+    // When the action fires: a second press in the air isn't a late first one.
+    fired() { lastLegal = -Infinity; waiting = []; },
+    // Death, respawn, scene change.
+    reset() { lastLegal = -Infinity; waiting = []; },
+  };
+}
+```
+
+When a buffered press fires on the same tick it becomes legal, call `tick` before `fired`.
+
+- **Read it against the window.** Presses that missed by less than the window were saved. Those just outside it are the ones people feel. If many miss by 110–140 ms and the buffer is 100, you have a reason to widen it. If they are spread evenly, people are mashing, and a wider window won't fix that.
+- **Early and late are different faults.** Early presses need a buffer. Late ones need coyote time, or a ledge whose edge is easier to see.
+- **It has to be a person.** A bot's near misses are whatever jitter you gave it. Ask the designer to play for five minutes and print the table.
+- **Keep it on the machine.** It is a development log. Sending it anywhere needs the player's consent.
+- **Say what it can't tell you.** A press made 90 ms early may be a mash. Watch one or two before you trust the total.
